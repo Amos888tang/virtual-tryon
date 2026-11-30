@@ -429,6 +429,10 @@ section.block > :first-child{margin-top:0}
 .wfilter .wf-row::-webkit-scrollbar{height:6px}
 .wfilter .wf-row::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
 .wfilter .wf-row::-webkit-scrollbar-track{background:transparent}
+.brand-sugs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.brand-sugs[hidden]{display:none}
+.bsug{min-height:2rem;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+.bsug:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* 長表單對話框（例如編輯衣服）改在框內捲動：不能超出視口被切掉、也不能捲不到底 */
 .modal{overflow-y:auto}
 .modal .mbox{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
@@ -596,7 +600,7 @@ section.block > :first-child{margin-top:0}
 /* 頁首 LOGO（2026-11-28）：每個功能頁標題前的小衣架，沿用分頁圖示 */
 :root{--pageLogo:url("data:image/png;base64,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")}
 .page-head h1{display:flex;align-items:center;gap:.4em}
-.page-head h1::before{content:"";flex:0 0 auto;width:.72em;height:.72em;border-radius:.16em;background:var(--pageLogo) center/contain no-repeat}
+.page-head h1::before{content:"";flex:0 0 auto;width:1em;height:1em;border-radius:.16em;background:var(--pageLogo) center/contain no-repeat}
 </style>
 <script>
 /* 這段要比頁面內容更早跑：這個程式每次開啟都要登入，所以一律先把登入畫面掛上，
@@ -790,7 +794,7 @@ section.block > :first-child{margin-top:0}
     <div id="wAddForm" style="display:none">
       <div class="main-photo" style="aspect-ratio:16/10"><img id="wPreview" alt="待新增的衣服照片" /></div>
       <div class="form-grid">
-        <div class="full"><label class="fl" for="wBrand">品牌名稱（可不填）</label><input type="text" id="wBrand" placeholder="例：UNIQLO、NIKE" /></div>
+        <div class="full"><label class="fl" for="wBrand">品牌名稱（可不填）</label><input type="text" id="wBrand" list="brandOptions" placeholder="例：UNIQLO、NIKE" /><div class="brand-sugs" id="wBrandSugs" role="group" aria-label="用過的品牌，點一下填入" hidden></div></div>
         <div><label class="fl" for="wName">衣服名稱</label><input type="text" id="wName" placeholder="例：麻花圓領針織外套" /></div>
         <div><label class="fl" for="wCat">分類</label><select id="wCat"></select></div>
         <div class="full"><label class="fl" for="wUrl">網址（可不填）</label><input type="url" id="wUrl" placeholder="https://…商品頁" /></div>
@@ -824,6 +828,7 @@ section.block > :first-child{margin-top:0}
 
     <div class="step" style="margin-top:16px"><span class="step-num">2</span><h3 class="step-title">選衣服</h3></div>
     <div class="recent" id="recentWardrobe"></div>
+    <p class="kv" style="margin:0 0 6px"><button class="linklike" id="wardrobeMoreBtn" type="button">到我的衣櫥頁挑選 →</button></p>
     </div><div class="tryon-col">
 
     <h3 style="margin:0 0 4px;font-family:'Noto Serif TC',serif">這次要用的照片</h3>
@@ -1111,7 +1116,7 @@ section.block > :first-child{margin-top:0}
       <button class="btn small" id="eFetchBtn" style="white-space:nowrap">抓圖</button>
     </div>
     <p id="eFetchMsg" class="kv" style="min-height:1.3em"></p>
-    <label class="fl" for="eBrand">品牌名稱（可不填）</label><input type="text" id="eBrand" placeholder="例：UNIQLO、NIKE" />
+    <label class="fl" for="eBrand">品牌名稱（可不填）</label><input type="text" id="eBrand" list="brandOptions" placeholder="例：UNIQLO、NIKE" /><div class="brand-sugs" id="eBrandSugs" role="group" aria-label="用過的品牌，點一下填入" hidden></div>
     <label class="fl" for="eName">衣服名稱</label><input type="text" id="eName" />
     <label class="fl" for="eCat">分類</label><select id="eCat"></select>
     <label class="fl" for="eUrl">網址（可不填，填了可直接點開）</label><input type="url" id="eUrl" placeholder="https://…" />
@@ -1239,7 +1244,7 @@ var PROVIDERS = {
   ]},
   custom: { label: "自訂廠商", models: [] }
 };
-var CATEGORIES = ["上衣", "褲子", "裙子", "洋裝", "外套", "鞋子", "配件", "其他"];
+var CATEGORIES = ["全身穿搭", "上衣", "褲子", "裙子", "洋裝", "外套", "鞋子", "配件", "其他"];
 var ANGLES = [
   { key: "front", label: "正面", prompt: "front view, facing the camera" },
   { key: "left", label: "左側", prompt: "left side profile view, showing the person's left side" },
@@ -2581,6 +2586,35 @@ function renderWardrobeFilter(){
   }
   wFilterSig=sig;
 }
+/* 品牌記憶：把衣櫥裡用過的品牌填進 datalist，新增與編輯衣服的品牌欄都會跳建議 */
+var brandOptSig="";
+function refreshBrandOptions(){
+  var brands=wardrobeBrands();
+  var sig=brands.join("\u0001");
+  if(sig===brandOptSig) return;
+  var dl=$("brandOptions"); if(!dl) return;
+  dl.innerHTML="";
+  brands.forEach(function(b){ var o=document.createElement("option"); o.value=b; dl.appendChild(o); });
+  refreshBrandSugs(brands);
+  brandOptSig=sig;
+}
+/* 品牌建議小按鈕：iOS Safari 不支援 datalist，手機上靠這一列點一下填入 */
+function refreshBrandSugs(brands){
+  [["wBrandSugs","wBrand"],["eBrandSugs","eBrand"]].forEach(function(pair){
+    var box=$(pair[0]), inp=$(pair[1]);
+    if(!box || !inp) return;
+    box.innerHTML="";
+    if(!brands.length){ box.hidden=true; return; }
+    box.hidden=false;
+    brands.forEach(function(b){
+      var btn=document.createElement("button");
+      btn.type="button"; btn.className="bsug"; btn.textContent=b;
+      btn.setAttribute("aria-label","填入品牌 "+b);
+      btn.addEventListener("click", function(){ inp.value=b; inp.focus(); });
+      box.appendChild(btn);
+    });
+  });
+}
 function renderWardrobe(){
   /* 選取會重繪整個網格，鍵盤使用者按 Enter/Space 後焦點會掉到 body、要重 Tab 一輪，
      所以先記住正在哪一件上，畫完再放回去 */
@@ -2589,6 +2623,7 @@ function renderWardrobe(){
     keepFocus=document.activeElement.getAttribute("data-wid");
   }
   renderWardrobeFilter();
+  refreshBrandOptions();
   var g=$("wardrobeGrid"); g.innerHTML="";
   var list=wardrobeFiltered();
   $("wardrobeEmpty").style.display=list.length?"none":"block";
@@ -4442,6 +4477,7 @@ function bindNav(){
     setModelSub(name);
   });
   if($("baseMoreBtn")) $("baseMoreBtn").addEventListener("click", function(){ switchPage("base"); setBaseSub("photos"); });
+  if($("wardrobeMoreBtn")) $("wardrobeMoreBtn").addEventListener("click", function(){ switchPage("wardrobe"); });
   if($("tryonModelLink")) $("tryonModelLink").addEventListener("click", function(){ switchPage("models"); });
 }
 
@@ -5250,5 +5286,6 @@ $("exportBtn").addEventListener("click", function(){
   showAuth();
 })();
 </script>
+<datalist id="brandOptions"></datalist>
 </body>
 </html>
