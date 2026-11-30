@@ -1468,13 +1468,28 @@ function qualityHighOf(m){
 function vendorQualityPair(vendor){
   var list=state.models.filter(function(m){ return m.vendor===vendor; });
   var n=qualityChoiceFor(vendor, false), h=qualityChoiceFor(vendor, true);
+  if(!n){
+    /* 名稱有 lite／mini／4B 的先當一般畫質：這樣不管「使用中」是哪一組，
+       一般／高畫質的配對都不會因為切換畫質而對調（isLowName 在下面宣告，會提升）。 */
+    n=list.filter(isLowName)[0]||null;
+  }
   if(!n && state.activeModelId){
     var act=modelOf(state.activeModelId);
     if(act && act.vendor===vendor) n=act;
   }
   function pick(re){ return list.filter(function(m){ return re.test(m.modelName||""); })[0]||null; }
-  if(!h) h=pick(/9b|\bpro\b|高清|high/i);
-  if(!n) n=pick(/4b|lite|flash/i)||list[0]||null;
+  /* 名稱推論：lite／mini／4B／flash-lite 這一類算一般畫質；9B／pro／高清算高畫質。
+     Gemini 的「Nano Banana 2」對「Nano Banana 2 Lite」兩個名稱都沒有 9B／pro 字樣，
+     原本的規則會讓兩張都落在一般畫質，高畫質那張於是不顯示標籤、還冒出編輯／設為預設模型；
+     補一條「同廠商只剩兩組時，另一組就是高畫質」。 */
+  function isLowName(m){ return /lite|mini|\b4b\b|flash-lite|schnell/i.test(m.modelName||""); }
+  if(!n) n=list.filter(isLowName)[0]||list[0]||null;
+  if(!h){
+    var others=list.filter(function(m){ return m.id!==(n&&n.id); });
+    h=others.filter(function(m){ return /9b|\bpro\b|高清|high|ultra/i.test(m.modelName||""); })[0]||null;
+    if(!h && others.length===1) h=others[0];
+    if(!h && others.length>1) h=others.filter(function(m){ return !isLowName(m); })[0]||null;
+  }
   if(h && n && h.id===n.id) h=null;
   if(n && h && h.id===n.id) n=null;
   return { normal:n||null, high:h||null };
@@ -1535,6 +1550,11 @@ function pruneReplacedQuality(rec, highRec, editing){
 }
 function defaultQualityModel(high){
   var vend=qualityVendor();
+  /* 先用「同廠商這一組」的推論結果（含 Gemini 這種名稱沒有 4B／9B 的廠商），
+     真的沒有才退回下面的名稱規則。 */
+  var qpair=vend?vendorQualityPair(vend):null;
+  var qcand=qpair?(high?qpair.high:qpair.normal):null;
+  if(qcand && modelCanTryOn(qcand)) return qcand;
   var pool=state.models.filter(function(m){ return modelCanTryOn(m) && (!vend || m.vendor===vend); });
   /* 一般畫質＝使用中的那個模型本身（不再跨廠商找 4B／9B） */
   if(!high && vend){
