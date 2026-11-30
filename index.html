@@ -322,7 +322,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(min-width:1024px){
   #page-fitting .recent{gap:10px;padding-bottom:8px}
   #page-fitting .rchip{width:226px;padding:8px}
-  #page-fitting .rchip img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
+  #page-fitting .rchip img{width:100%;height:277px;object-fit:cover;border-radius:10px;display:block}
   #page-fitting .rchip span{font-size:.82rem;max-width:100%}
 }
 /* 人物底圖：寬螢幕左邊主圖、右邊照片庫 */
@@ -899,20 +899,25 @@ section.block > :first-child{margin-top:0}
         <button class="btn small ghost" id="refCloseBox">收起</button>
       </div>
     </div>
-    <p class="kv" style="margin:6px 0 0"><button class="linklike" id="refOpenBtn">手動指定補圖參考照</button></p>
+    <p class="kv" style="margin:6px 0 0" id="refOpenWrap"><button class="linklike" id="refOpenBtn">手動指定補圖參考照</button></p>
     <div class="step" style="margin-top:16px"><span class="step-num">3</span><h3 class="step-title">生成</h3></div>
     <div class="quality-row"><label class="switch"><input type="checkbox" id="hiQuality"><span class="track"><span class="knob"></span></span><span class="qlabel">高畫質模式（較慢、較貴）</span></label></div>
     <p class="kv" style="margin:-6px 0 10px"><span id="qualitySwitchHint"></span> <button class="linklike" id="qualityGoBtn" type="button">設定畫質模型</button></p>
-    <label class="fl" for="tryonExtra">補充提示詞（可留空，留空就用預設的試穿指令）</label>
-    <textarea id="tryonExtra" rows="3" placeholder="例：外套不要扣起來、褲管要蓋住鞋面、光線自然一點、保留原本背景"></textarea>
-    <p class="kv" style="margin-top:4px">這裡寫的會附加在預設指令後面，不會蓋掉「保留臉部、髮型、姿勢與身形」那些要求。確認上面的照片都對，再按開始試穿。</p>
-    <p class="kv" style="margin:10px 0 4px"><strong>場景</strong>（不需場景＝用人物照原本的背景；選了場景就把人物換到那個背景；上傳背景參考圖後以圖片為準）</p>
-    <div id="sceneChips" style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin" role="group" aria-label="場景"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center">
-      <label class="btn small" for="bgRefFile">上傳背景參考圖</label>
-      <input type="file" id="bgRefFile" accept="image/*" hidden />
-      <button class="btn small ghost" id="bgRefClear" type="button" style="display:none">移除背景圖</button>
-      <span class="kv" id="bgRefNote" style="margin:0"></span>
+    <p class="kv" id="mvNote" style="display:none;margin:0 0 10px">目前底圖是 <strong>4 視角底圖</strong>：直接用原始底圖生成，不使用補圖、補充提示詞、場景與背景參考圖。</p>
+    <div id="extraBlock">
+      <label class="fl" for="tryonExtra">補充提示詞（可留空，留空就用預設的試穿指令）</label>
+      <textarea id="tryonExtra" rows="3" placeholder="例：外套不要扣起來、褲管要蓋住鞋面、光線自然一點、保留原本背景"></textarea>
+      <p class="kv" style="margin-top:4px">這裡寫的會附加在預設指令後面，不會蓋掉「保留臉部、髮型、姿勢與身形」那些要求。確認上面的照片都對，再按開始試穿。</p>
+    </div>
+    <div id="sceneBlock">
+      <p class="kv" style="margin:10px 0 4px"><strong>場景</strong>（不需場景＝用人物照原本的背景；選了場景就把人物換到那個背景；上傳背景參考圖後以圖片為準）</p>
+      <div id="sceneChips" style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin" role="group" aria-label="場景"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center">
+        <label class="btn small" for="bgRefFile">上傳背景參考圖</label>
+        <input type="file" id="bgRefFile" accept="image/*" hidden />
+        <button class="btn small ghost" id="bgRefClear" type="button" style="display:none">移除背景圖</button>
+        <span class="kv" id="bgRefNote" style="margin:0"></span>
+      </div>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -3158,6 +3163,7 @@ function refCandidateList(base){
 }
 function resolveRefPhoto(base){
   if(!base) return null;
+  if(base.multiView || base.fromAngles) return null;   /* 4 視角底圖直接生成，不補圖 */
   /* 姿勢照一律要補圖：「不補」對姿勢照不算數，一律當自動 */
   if((refChoice==="none" || refChoice==="none-strict") && !base.pose) return null;
   var list=refCandidateList(base);
@@ -3198,6 +3204,8 @@ async function baseNeedsRef(){
   return (size.h/size.w) < 1.25;                  /* 低於 1.25 通常只拍到半身 */
 }
 async function ensureRefChoice(){
+  var mv0=baseImageInfo();
+  if(isMvBase(mv0)){ showRefBox(false); return true; }
   /* 姿勢照：一定要有補圖（也就是一張人物照）才能生成 */
   var pb=baseImageInfo();
   if(pb && pb.pose && !resolveRefPhoto(pb)){
@@ -3352,8 +3360,20 @@ function renderTryonSummary(){
   if(!base && !items.length) $("tryonSummary").textContent="尚未選底圖與衣服。";
   else $("tryonSummary").textContent="底圖："+(base?(base.pose?"姿勢照":(base.multiView?"4 視角底圖":base.label)):"（未選）")+"｜衣服："+(items.length?items.map(function(w){return w.name;}).join("、"):"（未選）");
   fillRefSelect();
+  syncMvBaseUI(base);
   renderTryonPreview(base, items);
   renderResults();
+}
+/* 4 視角底圖（多角度組或標記 4 視角的照片）：直接用原始底圖生成，
+   不補圖、不套補充提示詞、不用場景與背景參考圖 */
+function isMvBase(base){ return !!(base && (base.multiView || base.fromAngles)); }
+function syncMvBaseUI(base){
+  var mv=isMvBase(base);
+  ["extraBlock","sceneBlock","refOpenWrap"].forEach(function(id){
+    var el=$(id); if(el) el.style.display=mv?"none":"";
+  });
+  var note=$("mvNote"); if(note) note.style.display=mv?"block":"none";
+  if(mv) showRefBox(false);
 }
 /* 送出前先把「這次會用到的每一張圖」攤開給使用者確認，可以逐件取消 */
 function renderTryonPreview(base, items){
@@ -3404,7 +3424,7 @@ function renderTryonPreview(base, items){
     d.appendChild(im); d.appendChild(tg); d.appendChild(cp); d.appendChild(rm);
     box.appendChild(d);
   });
-  if(bgRefDataUrl){
+  if(bgRefDataUrl && !isMvBase(base)){
     var bd=document.createElement("div"); bd.className="pv";
     var bi=document.createElement("img"); bi.src=bgRefDataUrl; bi.alt="背景參考圖";
     var bt=document.createElement("span"); bt.className="tag"; bt.textContent="背景";
@@ -3471,8 +3491,9 @@ async function runTryon(){
   var images=[base.dataUrl];
   if(ref) images.push(ref.dataUrl);
   images=images.concat(items.map(function(w){return w.dataUrl;}));
-  if(bgRefDataUrl) images.push(bgRefDataUrl);   /* 最後一張＝背景參考圖 */
-  var extra=($("tryonExtra")&&$("tryonExtra").value||"").trim();
+  if(bgRefDataUrl && !mvBase) images.push(bgRefDataUrl);   /* 最後一張＝背景參考圖（4 視角底圖不用） */
+  var mvBase=isMvBase(base);
+  var extra=mvBase?"":($("tryonExtra")&&$("tryonExtra").value||"").trim();
   /* 衣櫃照片都是「MODEL 穿著衣服」的參考照，所以指令要的是：把 MODEL 身上整套的
      上衣與下身都換到底圖那個人身上（不是只換一件單品）。
      有補圖參考照時（第二張），只拿它補底圖缺的手腳／下半身與比例，不抄它的衣服與背景。 */
@@ -3490,7 +3511,9 @@ async function runTryon(){
       (refChoice==="none-strict"?"Do not draw or fill in any body parts that are not visible in the first image — keep the same framing and crop, do not add legs, feet or lower body if they were not in the photo. ":"");
   }
   var bgClause;
-  if(bgRefDataUrl){
+  if(mvBase){
+    bgClause=base.fromAngles?"Keep the plain solid studio background.":"Keep the original background and lighting.";
+  }else if(bgRefDataUrl){
     bgClause="The last image is a BACKGROUND reference only: place the person into that scene so they look naturally photographed there. Match the background's light direction, colour temperature, brightness and shadows; add a soft contact shadow under the feet and blend the edges of the person into the background so they never look pasted on. Keep the person's own face and clothes unchanged; never copy any people, logos, text or clothes from the background image. ";
   }else if(sceneChoice && sceneChoice!=="photo"){
     bgClause="Replace the background with a realistic "+sceneText()+" scene; match the person's light direction, colour temperature, brightness and shadows to the new background, add a soft contact shadow under the feet and blend the edges so the person looks naturally photographed there and never pasted on. ";
@@ -3515,7 +3538,7 @@ async function runTryon(){
     var finalUrl=out.indexOf("data:")===0?out:await imageUrlToDataUrl(out).catch(function(){return out;});
     var rec={ id:uid(), dataUrl:finalUrl, items:items.map(function(w){return w.name;}).join("、"), when:new Date().toLocaleString("zh-TW"), createdAt:Date.now(),
       itemsInfo:items.map(function(w){ return { brand:(w.brand||"").trim(), name:w.name||"", price:(w.price||"").trim(), url:(w.url||"").trim() }; }),
-      scene:sceneChoice, sceneLabel:sceneLabel(), bgUsed:!!bgRefDataUrl, poseBase:!!base.pose,
+      scene:mvBase?"":sceneChoice, sceneLabel:mvBase?"":sceneLabel(), bgUsed:!!bgRefDataUrl&&!mvBase, poseBase:!!base.pose,
       vendor:vendorLabel(m), modelName:m.modelName, modelId:m.modelId, extra:extra };
     await idbPut("results",rec); state.results.unshift(rec);
     $("tryonProg").style.width="100%";
