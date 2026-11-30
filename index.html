@@ -151,14 +151,36 @@ html.lock-pending #lockOverlay{display:block}
 html.lock-pending body{overflow:hidden}
 .lockbox{max-width:440px;margin:8vh auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--shadow)}
 /* viewer */
-#viewer{position:fixed;inset:0;background:rgba(10,8,6,.94);z-index:80;display:none;flex-direction:column}
+#viewer{position:fixed;inset:0;background:#0c0907;z-index:80;display:none;flex-direction:column}
 #viewer.show{display:flex}
 #viewer .vbar{display:flex;gap:8px;justify-content:center;padding:10px;flex-wrap:wrap}
 #viewer .vbar button,#viewer .vbar a{background:#2e2723;color:#f0e7dd;border:1px solid #57493e;border-radius:8px;padding:8px 14px;text-decoration:none;font-size:inherit;cursor:pointer}
 #viewer .vbar a{background:#b3402a;border-color:#b3402a;color:#fff}
 .card .ph img{cursor:zoom-in}
+#vbody{flex:1;display:flex;min-height:0}
 #vstage{flex:1;overflow:hidden;position:relative;touch-action:none}
-#vimg{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center;cursor:grab;user-select:none;-webkit-user-drag:none}
+#vimg{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;transform-origin:center;cursor:grab;user-select:none;-webkit-user-drag:none}
+#vinfo{order:-1;width:300px;flex:0 0 300px;overflow-y:auto;padding:18px;color:#f0e7dd;background:#1d1815;border-right:1px solid #57493e}
+#vinfo[hidden]{display:none}
+#vinfo h3{font-family:'Noto Serif TC',serif;font-size:1.05rem;margin:0 0 12px;color:#fff}
+#vinfo .vitem{margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid #45392f}
+#vinfo .vitem:last-child{border-bottom:0}
+#vinfo .vbrand{font-size:.85rem;color:#d9c6b3;margin:0 0 2px}
+#vinfo .vname{font-size:1rem;margin:0 0 2px}
+#vinfo .vprice{font-size:.85rem;color:#d9c6b3}
+#vinfo .vmeta{font-size:.82rem;color:#c9b8a6;margin:10px 0 8px}
+#vinfo .vmodel{font-size:.82rem;color:#c9b8a6;white-space:pre-wrap;line-height:1.5}
+@media (max-width:860px){
+  #vbody{flex-direction:column}
+  #vinfo{order:0;width:auto;flex:0 0 auto;max-height:32vh;padding:10px 14px;border-right:0;border-top:1px solid #57493e}
+  #vinfo .vmodel{display:none}
+}
+/* 試穿紀錄卡片：電腦版日期／時間兩行，品牌一行、衣服名稱一行 */
+.whenline .wdate,.whenline .wtime{display:block}
+@media (max-width:860px){
+  .whenline .wdate,.whenline .wtime{display:inline}
+  .whenline .wtime:not(:empty)::before{content:" "}
+}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(20,14,10,.55);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
@@ -433,6 +455,13 @@ section.block > :first-child{margin-top:0}
 .brand-sugs[hidden]{display:none}
 .bsug{min-height:2rem;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
 .bsug:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.refpicks{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.refpicks[hidden]{display:none}
+.refpick{flex:0 0 auto;width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.refpick img{width:100%;height:84px;object-fit:contain;border-radius:4px;background:var(--surface2)}
+.refpick span{font-size:10.5px;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.refpick[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.refpick:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* 長表單對話框（例如編輯衣服）改在框內捲動：不能超出視口被切掉、也不能捲不到底 */
 .modal{overflow-y:auto}
 .modal .mbox{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
@@ -731,10 +760,11 @@ section.block > :first-child{margin-top:0}
     </section>
     <section class="page" id="page-base">
       <header class="page-head"><h1>我的照片</h1><p class="psub">單張上傳：上傳單張或多張單人照片做為底圖<br>多角度生成：生成正面／左側／右側／後面的多角度底圖或自行上傳其他軟體生成的多角度照片</p></header>
-      <p class="kv" style="margin:8px 0 0">需要姿勢參考？到 <a class="linklike" id="poseRefLink" href="https://omilic.com/" target="_blank" rel="noopener noreferrer">Open Pose &amp; Costume</a> 挑姿勢，下載圖片後再回來這裡上傳。</p>
+      <p class="kv" style="margin:8px 0 0">需要姿勢參考？到 <a class="linklike" id="poseRefLink" href="https://omilic.com/?lang=zh&amp;view=pose" target="_blank" rel="noopener noreferrer">Open Pose &amp; Costume</a> 挑姿勢，下載圖片存檔後再回到姿勢照上傳照片。</p>
       <div class="seg" id="baseSeg">
         <button type="button" class="on" data-sub="photos" aria-pressed="true">單張上傳</button>
         <button type="button" data-sub="angles" aria-pressed="false">多角度生成</button>
+        <button type="button" data-sub="poses" aria-pressed="false">姿勢照</button>
       </div>
     </section>
     <section class="page" id="page-models">
@@ -839,6 +869,7 @@ section.block > :first-child{margin-top:0}
     <div id="tryonRefBox" style="display:none">
       <label class="fl" for="tryonRefSel">補圖參考照（這張底圖沒拍到手腳／下半身，選一張看得到全身的來補比例）</label>
       <select id="tryonRefSel"></select>
+      <div class="refpicks" id="tryonRefPicks" role="group" aria-label="照片庫裡可以當補圖參考的照片" hidden></div>
       <p class="kv" id="tryonRefNote" style="margin:2px 0 0"></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
         <button class="btn small" id="refMarkFull">這張底圖是全身照，不用補（記住）</button>
@@ -852,6 +883,14 @@ section.block > :first-child{margin-top:0}
     <label class="fl" for="tryonExtra">補充提示詞（可留空，留空就用預設的試穿指令）</label>
     <textarea id="tryonExtra" rows="3" placeholder="例：外套不要扣起來、褲管要蓋住鞋面、光線自然一點、保留原本背景"></textarea>
     <p class="kv" style="margin-top:4px">這裡寫的會附加在預設指令後面，不會蓋掉「保留臉部、髮型、姿勢與身形」那些要求。確認上面的照片都對，再按開始試穿。</p>
+    <p class="kv" style="margin:10px 0 4px"><strong>場景</strong>（可留空；選了就把人物換到這個背景。上傳背景參考圖後以圖片為準）</p>
+    <div id="sceneChips" style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin" role="group" aria-label="場景"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center">
+      <label class="btn small" for="bgRefFile">上傳背景參考圖</label>
+      <input type="file" id="bgRefFile" accept="image/*" hidden />
+      <button class="btn small ghost" id="bgRefClear" type="button" style="display:none">移除背景圖</button>
+      <span class="kv" id="bgRefNote" style="margin:0"></span>
+    </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn primary" id="tryonBtn">開始試穿</button>
@@ -898,6 +937,18 @@ section.block > :first-child{margin-top:0}
       <div class="form-grid" id="customPickers"></div>
       <button class="btn primary" id="customMakeBtn" style="margin-top:10px">組成自組底圖</button>
     </div>
+  </section>
+
+  <!-- 4b. 姿勢照 -->
+  <section class="block" id="secPoses">
+    <div class="sec-head"><h2>姿勢照</h2><span class="hint">上傳姿勢參考照（例如從 Open Pose &amp; Costume 下載的圖）。選姿勢照當底圖時，穿衣間一律會用「我的照片」裡的人物照補圖，而且建議同時開啟高畫質模式。</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px">
+      <label class="btn primary" for="poseUpload">上傳姿勢照</label>
+      <input type="file" id="poseUpload" accept="image/*" multiple hidden />
+    </div>
+    <p class="kv" style="margin:0 0 8px">已上傳 <span id="poseCount">0</span> 張姿勢照（點一張設為目前底圖）</p>
+    <div class="grid photos" id="poseGrid"></div>
+    <div class="empty" id="poseEmpty">還沒有姿勢照，用上面的按鈕上傳。</div>
   </section>
 
   <!-- 5. 模型設定 -->
@@ -1040,7 +1091,7 @@ section.block > :first-child{margin-top:0}
 <div id="viewer" role="dialog" aria-modal="true" aria-label="全螢幕檢視">
   <div class="vbar">
     <button id="vZoomOut"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8 11h6"/></svg> 縮小</button>
-    <button id="vZoomReset"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg> 原始比例</button>
+    <button id="vZoomReset"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg> 整張顯示</button>
     <button id="vZoomIn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8 11h6M11 8v6"/></svg> 放大</button>
     <button id="vPrev" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> 上一張</button>
     <span id="vCount" style="display:none"></span>
@@ -1049,7 +1100,10 @@ section.block > :first-child{margin-top:0}
     <button id="vSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M8 12l4 4 4-4"/><path d="M5 20h14"/></svg> 存檔</button>
     <button id="vClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> 關閉</button>
   </div>
-  <div id="vstage"><img id="vimg" alt="放大檢視的圖片" /></div>
+  <div id="vbody">
+    <div id="vstage"><img id="vimg" alt="放大檢視的圖片" /></div>
+    <aside id="vinfo" aria-label="這張照片的品牌、名稱、價格與使用模型" hidden></aside>
+  </div>
   <p style="text-align:center;color:#b8a894;font-size:.85rem;margin:6px">滾輪或按鈕縮放・拖曳移動・雙擊切換放大</p>
 </div>
 
@@ -2358,7 +2412,7 @@ async function scanMultiViewFlags(){
   try{
     for(var i=0;i<state.photos.length;i++){
       var p=state.photos[i];
-      if(p.mvChecked) continue;
+      if(p.mvChecked || p.pose) continue;
       var hit=false;
       try{ hit=await detectMultiView(p.dataUrl); }catch(e){ }
       p.mvDetected=hit; p.mvChecked=true; p.multiView=hit;
@@ -2398,9 +2452,15 @@ function renderPhotos(){
       idbPut("photos",p,{internal:true});
       renderPhotos(); renderTryonSummary();
     });
-    wrap.appendChild(b); wrap.appendChild(del); if(p.mvDetected) wrap.appendChild(mv); g.appendChild(wrap);
+    wrap.appendChild(b); wrap.appendChild(del);
+    if(p.pose){
+      var pb=document.createElement("span"); pb.textContent="✓ 姿勢照";
+      pb.style.cssText="position:absolute;bottom:4px;left:4px;font-size:.72rem;padding:2px 8px;border-radius:999px;background:#2e7d4f;color:#fff;z-index:2";
+      wrap.appendChild(pb);
+    } else if(p.mvDetected){ wrap.appendChild(mv); }
+    g.appendChild(wrap);
   });
-  if(state.photos.some(function(p){ return !p.mvChecked; })) setTimeout(scanMultiViewFlags,0);
+  if(state.photos.some(function(p){ return !p.mvChecked && !p.pose; })) setTimeout(scanMultiViewFlags,0);
 }
 $("photoUpload").addEventListener("change", async function(){
   var files=Array.prototype.slice.call(this.files||[]); this.value="";
@@ -2425,6 +2485,52 @@ $("photoReplaceFile").addEventListener("change", async function(){
   sel.fp=await dataUrlFingerprint(sel.dataUrl);
   await idbPut("photos",sel); renderPhotos(); renderTryonSummary();
 });
+/* 姿勢照：只當姿勢參考，不進補圖候選 */
+function posePhotos(){ return state.photos.filter(function(p){ return !!p.pose; }); }
+function renderPoseGrid(){
+  var g=$("poseGrid"); if(!g) return;
+  var list=posePhotos();
+  if($("poseCount")) $("poseCount").textContent=list.length;
+  if($("poseEmpty")) $("poseEmpty").style.display=list.length?"none":"block";
+  g.innerHTML="";
+  list.forEach(function(p){
+    var wrap=document.createElement("div"); wrap.style.position="relative";
+    var b=document.createElement("button"); b.className="thumb"+(p.id===state.selectedPhotoId?" sel":"");
+    b.style.width="100%"; b.title="點一下設為穿衣間的底圖";
+    var im=document.createElement("img"); im.src=p.dataUrl; im.alt="姿勢照"; b.appendChild(im);
+    b.addEventListener("click", function(){
+      state.selectedPhotoId=p.id; state.activeAngleGroupId=null;
+      renderPoseGrid(); renderPhotos(); renderTryonSummary(); renderRecentBase();
+    });
+    var del=document.createElement("button"); del.className="del"; del.textContent="✕"; del.title="刪除這張姿勢照";
+    del.setAttribute("aria-label","刪除這張姿勢照");
+    del.style.cssText="position:absolute;top:4px;right:4px;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--err);z-index:2";
+    del.addEventListener("click", async function(e){
+      e.stopPropagation();
+      await trashItem("photos",p.id);
+      state.photos=state.photos.filter(function(x){return x.id!==p.id;});
+      if(state.selectedPhotoId===p.id) state.selectedPhotoId=state.photos.length?state.photos[0].id:null;
+      renderPoseGrid(); renderPhotos(); renderTryonSummary();
+    });
+    wrap.appendChild(b); wrap.appendChild(del); g.appendChild(wrap);
+  });
+}
+$("poseUpload").addEventListener("change", async function(){
+  var files=Array.prototype.slice.call(this.files||[]); this.value="";
+  var added=0, last=null;
+  for(var i=0;i<files.length;i++){
+    try{
+      var d=await fileToDataUrl(files[i],1600);
+      var rec={ id:uid(), dataUrl:d, createdAt:Date.now(), fp:await dataUrlFingerprint(d), pose:true, mvDetected:false, mvChecked:true, multiView:false };
+      await idbPut("photos",rec); state.photos.push(rec); last=rec; added++;
+    }catch(e){ }
+  }
+  if(last){ state.selectedPhotoId=last.id; state.activeAngleGroupId=null; }
+  renderPoseGrid(); renderPhotos(); renderTryonSummary(); renderAngleGroups();
+  if(added) toast("已加入 "+added+" 張姿勢照，已設為目前的底圖。");
+  else toast("姿勢照讀不到，換一張試試。");
+});
+
 /* 多角度生成頁：直接上傳自己做好（或別處生成）的多角度拼圖，不必再生成 */
 $("angleOwnFile").addEventListener("change", async function(){
   var files=Array.prototype.slice.call(this.files||[]); this.value="";
@@ -2997,7 +3103,7 @@ function baseImageInfo(){
     if(g && groupComplete(g)) return { dataUrl:g.images[0], label:(g.label||"多角度底圖")+"（正面）", fromAngles:true };
   }
   var p=selectedPhoto();
-  if(p) return { dataUrl:p.dataUrl, label:"人物照片", fromAngles:false, multiView:!!p.multiView };
+  if(p) return { dataUrl:p.dataUrl, label:p.pose?"姿勢照":"人物照片", fromAngles:false, multiView:!!p.multiView, pose:!!p.pose };
   return null;
 }
 /* ============ 補圖參考照 ============ */
@@ -3008,11 +3114,15 @@ function loadRefChoice(){ try{ refChoice=localStorage.getItem("tryonStatic.refCh
 function saveRefChoice(){ try{ localStorage.setItem("tryonStatic.refChoice.v1",refChoice); }catch(e){} }
 function refCandidateList(base){
   var out=[];
-  state.angleGroups.filter(groupComplete).forEach(function(g){
-    out.push({ value:"angle:"+g.id, type:"angle", id:g.id, dataUrl:g.images[0],
-      label:"多角度底圖："+(g.label||"未命名")+"（正面）" });
-  });
+  /* 姿勢照當底圖時，補圖只能是「我的照片」裡的人物照；其他情況姿勢照不列入補圖候選 */
+  if(!(base && base.pose)){
+    state.angleGroups.filter(groupComplete).forEach(function(g){
+      out.push({ value:"angle:"+g.id, type:"angle", id:g.id, dataUrl:g.images[0],
+        label:"多角度底圖："+(g.label||"未命名")+"（正面）" });
+    });
+  }
   state.photos.forEach(function(p,i){
+    if(p.pose) return;
     if(base && p.dataUrl===base.dataUrl) return;
     out.push({ value:"photo:"+p.id, type:"photo", id:p.id, dataUrl:p.dataUrl,
       label:"照片庫："+(p.label||("人物照 "+(i+1))) });
@@ -3021,11 +3131,13 @@ function refCandidateList(base){
 }
 function resolveRefPhoto(base){
   if(!base) return null;
-  if(refChoice==="none" || refChoice==="none-strict") return null;
+  /* 姿勢照一律要補圖：「不補」對姿勢照不算數，一律當自動 */
+  if((refChoice==="none" || refChoice==="none-strict") && !base.pose) return null;
   var list=refCandidateList(base);
-  if(refChoice!=="auto"){
+  if(refChoice!=="auto" && refChoice!=="none" && refChoice!=="none-strict"){
     return list.find(function(x){ return x.value===refChoice; })||null;
   }
+  if(base.pose) return list[0] || null;   /* 姿勢照：直接用第一張人物照 */
   /* 自動：底圖本身就是全身多角度照就不必補；否則先找多角度底圖，再退而用照片庫另一張 */
   if(base.fromAngles) return null;
   return list.filter(function(x){ return x.type==="angle"; })[0] || list[0] || null;
@@ -3059,6 +3171,13 @@ async function baseNeedsRef(){
   return (size.h/size.w) < 1.25;                  /* 低於 1.25 通常只拍到半身 */
 }
 async function ensureRefChoice(){
+  /* 姿勢照：一定要有補圖（也就是一張人物照）才能生成 */
+  var pb=baseImageInfo();
+  if(pb && pb.pose && !resolveRefPhoto(pb)){
+    showRefBox(true); fillRefSelect();
+    toast("姿勢照一律要用人物照補圖：先到「我的照片」上傳一張本人全身照，或在下面指定。");
+    return false;
+  }
   if(!(await baseNeedsRef())){ showRefBox(false); return true; }
   var p=selectedPhoto();
   if(p){ p.bodyRefAsked=true; try{ await idbPut("photos",p); }catch(e){} }
@@ -3078,19 +3197,71 @@ $("refMarkFull").addEventListener("click", async function(){
   toast("已記住這張是全身照，之後不會再問。");
   renderTryonSummary();
 });
+function refShortLabel(x){
+  if(x.type==="angle") return (x.label||"").replace(/^多角度底圖：/,"").replace(/（正面）$/,"")+"・正面";
+  return (x.label||"").replace(/^照片庫：/,"");
+}
 function fillRefSelect(){
   var sel=$("tryonRefSel"); if(!sel) return;
   var base=baseImageInfo(), list=refCandidateList(base);
-  if(refChoice!=="auto" && refChoice!=="none" && refChoice!=="none-strict" && !list.some(function(x){ return x.value===refChoice; })) refChoice="auto";
+  var isPick=function(v){ return list.some(function(x){ return x.value===v; }); };
+  var poseBase=!!(base && base.pose);
+  if(refChoice!=="auto" && refChoice!=="none" && refChoice!=="none-strict" && !isPick(refChoice)) refChoice="auto";
+  if(poseBase && (refChoice==="none" || refChoice==="none-strict")) refChoice="auto";
   sel.innerHTML="";
-  var o0=document.createElement("option"); o0.value="auto"; o0.textContent="自動（多角度底圖優先，沒有就用照片庫另一張）"; sel.appendChild(o0);
-  var o1=document.createElement("option"); o1.value="none"; o1.textContent="不補（完全照底圖，缺的部位交給模型自己補）"; sel.appendChild(o1);
-  var o1s=document.createElement("option"); o1s.value="none-strict"; o1s.textContent="不補（完全照底圖）"; sel.appendChild(o1s);
-  list.forEach(function(x){ var o=document.createElement("option"); o.value=x.value; o.textContent=x.label; sel.appendChild(o); });
+  var o0=document.createElement("option"); o0.value="auto";
+  o0.textContent=poseBase?"自動（姿勢照一律用人物照補圖）":"自動（多角度底圖優先，沒有就用照片庫另一張）";
+  sel.appendChild(o0);
+  if(!poseBase){
+    var o1=document.createElement("option"); o1.value="none"; o1.textContent="不補（完全照底圖，缺的部位交給模型自己補）"; sel.appendChild(o1);
+    var o1s=document.createElement("option"); o1s.value="none-strict"; o1s.textContent="不補（完全照底圖）"; sel.appendChild(o1s);
+  }
+  var refLab=document.querySelector('label[for="tryonRefSel"]');
+  if(refLab) refLab.textContent=poseBase
+    ? "人物照（姿勢照一律用這張提供本人臉與身形，選一張本人全身照）"
+    : "補圖參考照（這張底圖沒拍到手腳／下半身，選一張看得到全身的來補比例）";
+  /* 指定了照片時多開一個選項反映狀態，免得下拉看起來是空的 */
+  if(isPick(refChoice)){
+    var pick=list.filter(function(x){ return x.value===refChoice; })[0];
+    var op=document.createElement("option"); op.value=refChoice; op.textContent="已指定下方縮圖："+refShortLabel(pick); sel.appendChild(op);
+  }
   sel.value=refChoice;
+  /* 照片庫候選改成縮圖，點一下指定、再點一下取消回自動 */
+  var box=$("tryonRefPicks");
+  if(box){
+    var active=document.activeElement, keep=null;
+    if(active && active.classList && active.classList.contains("refpick")) keep=active.getAttribute("data-ref");
+    box.innerHTML="";
+    if(!list.length){ box.hidden=true; }
+    else{
+      box.hidden=false;
+      list.forEach(function(x){
+        var b=document.createElement("button");
+        b.type="button"; b.className="refpick"; b.setAttribute("data-ref",x.value);
+        b.setAttribute("aria-pressed", refChoice===x.value?"true":"false");
+        b.title=x.label+(refChoice===x.value?"（再點一次取消，改回自動）":"（點一下用這張補圖）");
+        b.innerHTML="<img alt=''/><span>"+esc(refShortLabel(x))+"</span>";
+        b.querySelector("img").src=x.dataUrl;
+        b.addEventListener("click", function(){
+          refChoice=(refChoice===x.value)?"auto":x.value;
+          saveRefChoice();
+          toast(refChoice==="auto"?"已改回自動選參考照。":"已指定「"+refShortLabel(x)+"」當補圖參考。");
+          fillRefSelect(); renderTryonSummary();
+        });
+        box.appendChild(b);
+      });
+      if(keep){
+        var again=null, all=box.querySelectorAll(".refpick");
+        for(var i=0;i<all.length;i++){ if(all[i].getAttribute("data-ref")===keep){ again=all[i]; break; } }
+        if(again) again.focus();
+      }
+    }
+  }
   var ref=resolveRefPhoto(base);
   var note=$("tryonRefNote");
   if(!base) note.textContent="先選一張底圖，這裡會列出可以拿來補圖的照片。";
+  else if(base.pose && ref) note.textContent="姿勢照一律補圖：這次會用「"+ref.label+"」提供本人臉與身形，姿勢照只提供姿勢；建議開啟高畫質模式。";
+  else if(base.pose) note.textContent="姿勢照一律要補圖，但照片庫沒有其他人物照：先到「我的照片」上傳一張本人全身照。";
   else if(base.fromAngles) note.textContent="目前底圖是多角度全身照，手腳與下半身都拍到了，不需要再補。";
   else if(ref) note.textContent="這次會用「"+ref.label+"」補手腳、下半身與身體比例；只補身體，不會抄它的衣服、姿勢或背景。";
   else if(refChoice==="none") note.textContent="已設為不補：底圖沒拍到的部位會由模型自己補，比例可能會偏。";
@@ -3101,6 +3272,50 @@ $("tryonRefSel").addEventListener("change", function(){
   refChoice=this.value; saveRefChoice(); fillRefSelect(); renderTryonSummary();
 });
 
+/* ============ 場景與背景參考圖 ============ */
+var SCENES=[
+  { k:"beach", label:"海邊", text:"sunny beach with ocean" },
+  { k:"sunset", label:"夕陽", text:"golden sunset sky" },
+  { k:"forest", label:"森林", text:"lush green forest" },
+  { k:"mountain", label:"山上", text:"mountain landscape" },
+  { k:"park", label:"公園", text:"green city park" },
+  { k:"city", label:"城市街道", text:"city street" },
+  { k:"indoor", label:"室內", text:"cozy indoor room" },
+  { k:"snow", label:"雪地", text:"snowy landscape" },
+  { k:"night", label:"夜景", text:"city at night with lights" }
+];
+var sceneChoice="", bgRefDataUrl="";
+function sceneMeta(){ return SCENES.filter(function(x){ return x.k===sceneChoice; })[0]||null; }
+function sceneText(){ var s=sceneMeta(); return s?s.text:""; }
+function sceneLabel(){ var s=sceneMeta(); return s?s.label:""; }
+function renderSceneChips(){
+  var box=$("sceneChips"); if(!box) return;
+  box.innerHTML="";
+  [{k:"",label:"不指定"}].concat(SCENES).forEach(function(sc){
+    var b=document.createElement("button"); b.type="button"; b.className="wf-chip";
+    b.setAttribute("aria-pressed", sceneChoice===sc.k?"true":"false");
+    b.textContent=sc.label;
+    b.addEventListener("click", function(){
+      sceneChoice=(sceneChoice===sc.k)?"":sc.k;
+      if(sceneChoice && bgRefDataUrl){ bgRefDataUrl=""; toast("已改用場景文字，背景參考圖已移除。"); }
+      renderSceneChips(); renderTryonSummary();
+    });
+    box.appendChild(b);
+  });
+  if($("bgRefClear")) $("bgRefClear").style.display=bgRefDataUrl?"inline-flex":"none";
+  if($("bgRefNote")) $("bgRefNote").textContent=bgRefDataUrl?"已上傳背景參考圖，生成時會把人物貼到這張背景上。":"";
+}
+$("bgRefFile").addEventListener("change", async function(){
+  var f=this.files&&this.files[0]; this.value=""; if(!f) return;
+  try{
+    bgRefDataUrl=await fileToDataUrl(f,1600);
+    if(sceneChoice){ sceneChoice=""; toast("已改用背景參考圖，場景選項已清除。"); }
+    renderSceneChips(); renderTryonSummary();
+  }catch(e){ toast("背景圖讀不到，換一張試試。"); }
+});
+$("bgRefClear").addEventListener("click", function(){ bgRefDataUrl=""; renderSceneChips(); renderTryonSummary(); });
+renderSceneChips();
+
 function renderTryonSummary(){
   var base=baseImageInfo();
   var items=state.wardrobe.filter(function(w){return state.selectedWardrobe[w.id];});
@@ -3108,7 +3323,7 @@ function renderTryonSummary(){
   $("tryonModelName").textContent=m?(vendorLabel(m)+"・"+m.modelName):"（尚未設定）";
   $("tryonModelPrice").textContent=m?("・"+(modelPrice(m)||"")):"";
   if(!base && !items.length) $("tryonSummary").textContent="尚未選底圖與衣服。";
-  else $("tryonSummary").textContent="底圖："+(base?(base.multiView?"4 視角底圖":base.label):"（未選）")+"｜衣服："+(items.length?items.map(function(w){return w.name;}).join("、"):"（未選）");
+  else $("tryonSummary").textContent="底圖："+(base?(base.pose?"姿勢照":(base.multiView?"4 視角底圖":base.label)):"（未選）")+"｜衣服："+(items.length?items.map(function(w){return w.name;}).join("、"):"（未選）");
   fillRefSelect();
   renderTryonPreview(base, items);
   renderResults();
@@ -3139,11 +3354,14 @@ function renderTryonPreview(base, items){
   if(ref){
     var rd=document.createElement("div"); rd.className="pv ref";
     var ri=document.createElement("img"); ri.src=ref.dataUrl; ri.alt="補圖參考照";
-    var rt=document.createElement("span"); rt.className="tag"; rt.textContent="補圖參考";
-    var rc=document.createElement("div"); rc.className="cap"; rc.textContent="只補手腳／下半身與比例，不抄衣服";
-    var rr=document.createElement("button"); rr.className="rm"; rr.type="button"; rr.title="這次不要用它補"; rr.textContent="✕"; rr.setAttribute("aria-label","這次不要用這張參考照");
-    rr.addEventListener("click", function(){ refChoice="none"; saveRefChoice(); renderTryonSummary(); });
-    rd.appendChild(ri); rd.appendChild(rt); rd.appendChild(rc); rd.appendChild(rr);
+    var rt=document.createElement("span"); rt.className="tag"; rt.textContent=base.pose?"人物照":"補圖參考";
+    var rc=document.createElement("div"); rc.className="cap"; rc.textContent=base.pose?"提供本人臉與身形；姿勢照只提供姿勢":"只補手腳／下半身與比例，不抄衣服";
+    rd.appendChild(ri); rd.appendChild(rt); rd.appendChild(rc);
+    if(!base.pose){
+      var rr=document.createElement("button"); rr.className="rm"; rr.type="button"; rr.title="這次不要用它補"; rr.textContent="✕"; rr.setAttribute("aria-label","這次不要用這張參考照");
+      rr.addEventListener("click", function(){ refChoice="none"; saveRefChoice(); renderTryonSummary(); });
+      rd.appendChild(rr);
+    }
     box.appendChild(rd);
   }
   items.forEach(function(w,i){
@@ -3159,6 +3377,16 @@ function renderTryonPreview(base, items){
     d.appendChild(im); d.appendChild(tg); d.appendChild(cp); d.appendChild(rm);
     box.appendChild(d);
   });
+  if(bgRefDataUrl){
+    var bd=document.createElement("div"); bd.className="pv";
+    var bi=document.createElement("img"); bi.src=bgRefDataUrl; bi.alt="背景參考圖";
+    var bt=document.createElement("span"); bt.className="tag"; bt.textContent="背景";
+    var bc=document.createElement("div"); bc.className="cap"; bc.textContent="人物會貼到這張背景上";
+    var br=document.createElement("button"); br.className="rm"; br.type="button"; br.title="移除背景參考圖"; br.textContent="✕"; br.setAttribute("aria-label","移除背景參考圖");
+    br.addEventListener("click", function(){ bgRefDataUrl=""; renderSceneChips(); renderTryonSummary(); });
+    bd.appendChild(bi); bd.appendChild(bt); bd.appendChild(bc); bd.appendChild(br);
+    box.appendChild(bd);
+  }
   $("tryonBtn").disabled=!(base && items.length);
 }
 function renderResults(){
@@ -3166,7 +3394,19 @@ function renderResults(){
   $("resultEmpty").style.display=state.results.length?"none":"block";
   state.results.forEach(function(r, ri){
     var card=document.createElement("div"); card.className="card";
-    card.innerHTML="<div class='ph'><img alt='試穿成品'/></div><div class='bd'><div class='meta' style='font-size:.78rem'>"+esc(r.when)+"　"+esc(r.items)+"</div>"+
+    var brandLine="", nameLine=r.items||"";
+    if(r.itemsInfo && r.itemsInfo.length){
+      var seenB={}; brandLine=[];
+      r.itemsInfo.forEach(function(it){ var b=(it.brand||"").trim(); if(b && !seenB[b]){ seenB[b]=1; brandLine.push(b); } });
+      brandLine=brandLine.join("、");
+      nameLine=r.itemsInfo.map(function(it){ return it.name||""; }).filter(Boolean).join("、");
+    }
+    var wDate=r.when||"", wTime="", wSp=wDate.indexOf(" ");
+    if(wSp>0){ wTime=wDate.slice(wSp+1); wDate=wDate.slice(0,wSp); }
+    card.innerHTML="<div class='ph'><img alt='試穿成品'/></div><div class='bd'>"+
+      "<div class='meta whenline' style='font-size:.78rem'><span class='wdate'>"+esc(wDate)+"</span><span class='wtime'>"+esc(wTime)+"</span></div>"+
+      (brandLine?"<div class='meta brandline' style='font-size:.78rem'>"+esc(brandLine)+"</div>":"")+
+      "<div class='meta nameline' style='font-size:.78rem'>"+esc(nameLine)+"</div>"+
       "<div class='row'><button class='linklike' data-a='save'>儲存</button><button class='linklike' data-a='del' style='color:var(--err)'>刪除</button><button class='linklike' data-a='model'>模型</button></div>"+
       "<div class='modelinfo'></div></div>";
     var thumb=card.querySelector("img"); thumb.src=r.dataUrl;
@@ -3179,7 +3419,7 @@ function renderResults(){
     });
     var mi=card.querySelector(".modelinfo");
     mi.textContent=r.vendor
-      ? ("廠商："+r.vendor+"\n模型："+r.modelName+(r.modelId&&r.modelId!==r.modelName?"（"+r.modelId+"）":"")+(r.extra?"\n補充提示詞："+r.extra:""))
+      ? ("廠商："+r.vendor+"\n模型："+r.modelName+(r.modelId&&r.modelId!==r.modelName?"（"+r.modelId+"）":"")+(r.sceneLabel?"\n場景："+r.sceneLabel:"")+(r.bgUsed?"\n背景：使用背景參考圖":"")+(r.poseBase?"\n底圖：姿勢照":"")+(r.extra?"\n補充提示詞："+r.extra:""))
       : "這張是舊版程式生成的成品，當時沒有記錄用哪一個模型。";
     mi.style.whiteSpace="pre-wrap";
     card.querySelector("[data-a=model]").addEventListener("click", function(){
@@ -3204,19 +3444,34 @@ async function runTryon(){
   var images=[base.dataUrl];
   if(ref) images.push(ref.dataUrl);
   images=images.concat(items.map(function(w){return w.dataUrl;}));
+  if(bgRefDataUrl) images.push(bgRefDataUrl);   /* 最後一張＝背景參考圖 */
   var extra=($("tryonExtra")&&$("tryonExtra").value||"").trim();
   /* 衣櫃照片都是「MODEL 穿著衣服」的參考照，所以指令要的是：把 MODEL 身上整套的
      上衣與下身都換到底圖那個人身上（不是只換一件單品）。
      有補圖參考照時（第二張），只拿它補底圖缺的手腳／下半身與比例，不抄它的衣服與背景。 */
   /* FLUX.2 klein 對「保臉」遵從度有限，指令要簡短、命令式，反覆強調臉不能動 */
-  var prompt="Virtual try-on photo edit. "+
-    (base.multiView?"The first image shows the same person in multiple different angles. Apply the outfit to that person in every angle of the image, keeping each angle's pose and the same face in every angle. ":"The first image is the person. ")+
-    "Keep the face IDENTICAL — do not change, redraw or alter the face, facial features, expression, skin tone or hair. Keep the same body shape and posture. "+
-    (ref?("Use the second image only as a body reference to fill in missing legs, feet, hands or lower body; do not copy its clothes, face or pose. "):"")+
-    (refChoice==="none-strict"?"Do not draw or fill in any body parts that are not visible in the first image — keep the same framing and crop, do not add legs, feet or lower body if they were not in the photo. ":"")+
-    "Take only the clothes from each wardrobe reference image and put them on this person as one complete outfit. Never change the person's face, head or skin. "+
-    (base.fromAngles?"Keep the plain solid studio background.":"Keep the original background and lighting.")+
-    " Photorealistic, natural fabric drape and fit.";
+  var prompt="Virtual try-on photo edit. ";
+  if(base.pose){
+    /* 姿勢照底圖：第一張只提供姿勢，第二張人物照提供本人臉與身形 */
+    prompt+="The first image is a POSE reference only: copy its pose, stance and camera angle, but do NOT copy its face, hair, skin or clothes. "+
+      "The second image is the person: keep the face IDENTICAL — do not change, redraw or alter the face, facial features, expression, skin tone or hair; keep the same body shape. "+
+      "Render the person from the second image in the pose of the first image, wearing the outfit taken from the wardrobe reference images (third image onward). Never change the person's face, head or skin. ";
+  } else {
+    prompt+=(base.multiView?"The first image shows the same person in multiple different angles. Apply the outfit to that person in every angle of the image, keeping each angle's pose and the same face in every angle. ":"The first image is the person. ")+
+      "Keep the face IDENTICAL — do not change, redraw or alter the face, facial features, expression, skin tone or hair. Keep the same body shape and posture. "+
+      (ref?("Use the second image only as a body reference to fill in missing legs, feet, hands or lower body; do not copy its clothes, face or pose. "):"")+
+      (refChoice==="none-strict"?"Do not draw or fill in any body parts that are not visible in the first image — keep the same framing and crop, do not add legs, feet or lower body if they were not in the photo. ":"");
+  }
+  var bgClause;
+  if(bgRefDataUrl){
+    bgClause="The last image is a BACKGROUND reference only: place the person onto that background, matching perspective, scale and lighting; never copy any people, logos, text or clothes from it. ";
+  }else if(sceneChoice){
+    bgClause="Replace the background with a realistic "+sceneText()+" scene; match the person's lighting and perspective to the new background. ";
+  }else{
+    bgClause=(base.pose||base.fromAngles)?"Use a clean neutral studio background.":"Keep the original background and lighting.";
+  }
+  prompt+="Take only the clothes from each wardrobe reference image and put them on this person as one complete outfit. Never change the person's face, head or skin. "+
+    bgClause+" Photorealistic, natural fabric drape and fit.";
   if(extra) prompt+=" Extra requirements from the user (follow these while keeping everything above): "+extra;
   $("tryonProgWrap").style.display="block"; $("tryonProg").style.width="15%";
   $("tryonStatus").textContent="準備照片並送出給 "+vendorLabel(m)+"…（階段進度）";
@@ -3230,6 +3485,8 @@ async function runTryon(){
     $("tryonProg").style.width="90%"; hudSet(93,"收到回應，整理圖片中");
     var finalUrl=out.indexOf("data:")===0?out:await imageUrlToDataUrl(out).catch(function(){return out;});
     var rec={ id:uid(), dataUrl:finalUrl, items:items.map(function(w){return w.name;}).join("、"), when:new Date().toLocaleString("zh-TW"), createdAt:Date.now(),
+      itemsInfo:items.map(function(w){ return { brand:(w.brand||"").trim(), name:w.name||"", price:(w.price||"").trim() }; }),
+      scene:sceneChoice, sceneLabel:sceneLabel(), bgUsed:!!bgRefDataUrl, poseBase:!!base.pose,
       vendor:vendorLabel(m), modelName:m.modelName, modelId:m.modelId, extra:extra };
     await idbPut("results",rec); state.results.unshift(rec);
     $("tryonProg").style.width="100%";
@@ -3379,6 +3636,7 @@ function renderAngleRefs(){
   var g=$("angleRefGrid"); if(!g) return;
   g.innerHTML="";
   state.photos.forEach(function(p){
+    if(p.pose) return;
     var on=angleRefIds.indexOf(p.id)>=0;
     var d=document.createElement("div"); d.className="card"+(on?" wardrobe-sel":"");
     d.innerHTML="<div class='ph'><img alt=''/></div><div class='bd'><div class='nm'>"+esc(p.label||"人物照")+(on?"　<span class='badge on'>已選</span>":"")+"</div></div>";
@@ -3636,11 +3894,34 @@ function openResultViewer(index){
   if(!list || !list.length) return;
   viewerList=list; viewerIndex=index;
   var r=list[index];
-  showViewerImage(r.dataUrl, "tryon-"+r.id+".jpg");
+  showViewerImage(r.dataUrl, "tryon-"+r.id+".jpg", r);
 }
-function showViewerImage(src, name){
+function renderViewerInfo(r){
+  var box=$("vinfo"); if(!box) return;
+  if(!r){ box.hidden=true; box.innerHTML=""; return; }
+  var items=(r.itemsInfo && r.itemsInfo.length)
+    ? r.itemsInfo
+    : [{ name:(r.items||"（未記錄衣服）") }];
+  var html="<h3>這次的穿搭</h3>";
+  items.forEach(function(it){
+    html+="<div class='vitem'>"+
+      (it.brand?"<div class='vbrand'>"+esc(it.brand)+"</div>":"")+
+      "<div class='vname'>"+esc(it.name||"")+"</div>"+
+      (it.price?"<div class='vprice'>價格："+esc(it.price)+"</div>":"")+
+    "</div>";
+  });
+  if(r.when) html+="<div class='vmeta'>"+esc(r.when)+"</div>";
+  if(r.sceneLabel||r.bgUsed) html+="<div class='vmeta'>背景："+esc(r.bgUsed?"背景參考圖":r.sceneLabel)+"</div>";
+  html+=r.vendor
+    ? "<div class='vmodel'>使用模型："+esc(r.vendor)+"・"+esc(r.modelName||"")+(r.modelId&&r.modelId!==r.modelName?"（"+esc(r.modelId)+"）":"")+(r.extra?"\n補充提示詞："+esc(r.extra):"")+"</div>"
+    : "<div class='vmodel'>這張是舊版程式生成的成品，沒有記錄使用模型。</div>";
+  box.innerHTML=html;
+  box.hidden=false;
+}
+function showViewerImage(src, name, rec){
   var img=$("vimg"); img.src=src; vScale=1; vX=0; vY=0; applyViewerTransform();
   viewerFile={ dataUrl:src, name:name||"tryon.jpg" };
+  renderViewerInfo(rec||null);
   $("vShare").style.display=canShareFiles()?"inline-flex":"none";
   var hasNav=viewerList && viewerList.length>1;
   $("vPrev").style.display=hasNav?"inline-flex":"none";
@@ -3661,7 +3942,7 @@ function switchViewer(dir){
   if(n>=viewerList.length) n=0;
   viewerIndex=n;
   var r=viewerList[n];
-  showViewerImage(r.dataUrl, "tryon-"+r.id+".jpg");
+  showViewerImage(r.dataUrl, "tryon-"+r.id+".jpg", r);
 }
 $("vSave").addEventListener("click", function(){ if(viewerFile) saveImageTo(viewerFile.dataUrl, viewerFile.name); });
 $("vShare").addEventListener("click", function(){ if(viewerFile) shareImageTo(viewerFile.dataUrl, viewerFile.name); });
@@ -4404,6 +4685,7 @@ function setupPages(){
   if(ward && $("secWardrobe")) ward.appendChild($("secWardrobe"));
   if(base && $("secPhotos")) base.appendChild($("secPhotos"));
   if(base && $("secAngles")) base.appendChild($("secAngles"));
+  if(base && $("secPoses")) base.appendChild($("secPoses"));
   if(models && $("secModels")) models.appendChild($("secModels"));
   if(models && $("priceNote")) models.appendChild($("priceNote"));
   if(sets && $("secBackup")) sets.appendChild($("secBackup"));
@@ -4436,6 +4718,8 @@ function setBaseSub(name){
   });
   if($("secPhotos")) $("secPhotos").style.display = name==="photos" ? "" : "none";
   if($("secAngles")) $("secAngles").style.display = name==="angles" ? "" : "none";
+  if($("secPoses")) $("secPoses").style.display = name==="poses" ? "" : "none";
+  if(name==="poses") renderPoseGrid();
 }
 /* API模型頁：新增模型／已儲存的模型 兩個檢視 */
 function setModelSub(name){
@@ -4515,8 +4799,8 @@ function renderRecentBase(){
     var on=p.id===state.selectedPhotoId;
     var b=document.createElement("button"); b.type="button";
     b.className="rchip"+(on?" on":"");
-    b.title=p.multiView?"4 視角底圖":(p.label||"我的照片");
-    b.innerHTML="<img alt=''/><span>"+(p.multiView?"4 視角":"底圖")+"</span>";
+    b.title=p.pose?"姿勢照":(p.multiView?"4 視角底圖":(p.label||"我的照片"));
+    b.innerHTML="<img alt=''/><span>"+(p.pose?"姿勢照":(p.multiView?"4 視角":"底圖"))+"</span>";
     b.querySelector("img").src=p.dataUrl;
     b.addEventListener("click", function(){
       state.selectedPhotoId=p.id; state.activeAngleGroupId=null;
