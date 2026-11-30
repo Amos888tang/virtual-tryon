@@ -322,7 +322,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(min-width:1024px){
   #page-fitting .recent{gap:10px;padding-bottom:8px}
   #page-fitting .rchip{width:226px;padding:8px}
-  #page-fitting .rchip img{width:100%;height:277px;object-fit:cover;border-radius:10px;display:block}
+  #page-fitting .rchip img{width:100%;height:277px;object-fit:contain;background:var(--surface2);border-radius:10px;display:block}
   #page-fitting .rchip span{font-size:.82rem;max-width:100%}
 }
 /* 人物底圖：寬螢幕左邊主圖、右邊照片庫 */
@@ -469,6 +469,14 @@ section.block > :first-child{margin-top:0}
 .brand-sugs[hidden]{display:none}
 .bsug{min-height:2rem;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
 .bsug:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* 我的照片：頁首說明改成一行一項 */
+.psub-list span{display:block;line-height:1.55;margin:0 0 2px}
+.psub-list strong{color:var(--ink);font-weight:700;margin-right:.45em}
+/* 我的照片：四個分頁改成獨立按鈕（選中的填陶土色） */
+#baseSeg{display:flex;flex-wrap:wrap;gap:8px;background:transparent;padding:0;margin:14px 0 2px;border-radius:0}
+#baseSeg button{flex:1 1 auto;min-width:0;min-height:2.6rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;padding:8px 16px;box-shadow:none}
+#baseSeg button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+@media (max-width:560px){ #baseSeg{gap:6px} #baseSeg button{font-size:.86rem;padding:8px 10px;min-height:2.5rem} }
 .refpicks{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .refpicks[hidden]{display:none}
 .refpick{flex:0 0 auto;width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
@@ -476,7 +484,7 @@ section.block > :first-child{margin-top:0}
 .refpick span{font-size:10.5px;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .refpick[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .refpick:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (max-width:560px){ #baseSeg button{font-size:.8rem;padding:8px 4px} }
+
 /* 長表單對話框（例如編輯衣服）改在框內捲動：不能超出視口被切掉、也不能捲不到底 */
 .modal{overflow-y:auto}
 .modal .mbox{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
@@ -774,7 +782,13 @@ section.block > :first-child{margin-top:0}
       <header class="page-head"><h1>我的衣櫥</h1><p class="psub">點照片就是選來試穿，再點一下取消，最多 3 件。</p></header>
     </section>
     <section class="page" id="page-base">
-      <header class="page-head"><h1>我的照片</h1><p class="psub">已上傳照片：查看所有照片，點一張設為目前底圖<br>單張上傳：上傳單張或多張單人照片做為底圖<br>多角度生成：生成正面／左側／右側／後面的多角度底圖或自行上傳其他軟體生成的多角度照片</p></header>
+      <header class="page-head"><h1>我的照片</h1>
+        <p class="psub psub-list">
+          <span><strong>已上傳照片</strong>查看所有照片，點一張設為目前底圖</span>
+          <span><strong>單張上傳</strong>上傳單張或多張單人照片做為底圖</span>
+          <span><strong>多角度生成</strong>生成正面／左側／右側／後面的多角度底圖，或上傳其他軟體生成的多角度照片</span>
+        </p>
+      </header>
       <p class="kv" style="margin:8px 0 0">需要姿勢參考？到 <a class="linklike" id="poseRefLink" href="https://omilic.com/?lang=zh&amp;view=pose" target="_blank" rel="noopener noreferrer">Open Pose &amp; Costume</a> 挑姿勢，下載圖片存檔後再回到姿勢照上傳照片。</p>
       <div class="seg" id="baseSeg">
         <button type="button" class="on" data-sub="library" aria-pressed="true">已上傳照片</button>
@@ -3505,7 +3519,9 @@ async function runTryon(){
       "The second image is the person: keep the face IDENTICAL — do not change, redraw or alter the face, facial features, expression, skin tone or hair; keep the same body shape. "+
       "Render the person from the second image in the pose of the first image, wearing the outfit taken from the wardrobe reference images (third image onward). Never change the person's face, head or skin. ";
   } else {
-    prompt+=(base.multiView?"The first image shows the same person in multiple different angles. Apply the outfit to that person in every angle of the image, keeping each angle's pose and the same face in every angle. ":"The first image is the person. ")+
+    prompt+=(base.multiView
+      ? "The first image is a multi-angle reference of the same person: several panels in one picture (for example a 2x2 grid of front, back and side views). Reproduce the EXACT same panel layout — same panel count, order, boundaries, camera angles, crops, scale and plain background — and only change the clothing in every panel. Never rearrange, merge, resize, duplicate or re-crop the panels, and never add or remove a panel. The outfit must be identical in all panels: same colours, same design details, copied only from the wardrobe reference images, not from the first image. The images after the first one are the clothing references. Keep the face IDENTICAL in every panel. "
+      : "The first image is the person. ")+
       "Keep the face IDENTICAL — do not change, redraw or alter the face, facial features, expression, skin tone or hair. Keep the same body shape and posture. "+
       (ref?("Use the second image only as a body reference to fill in missing legs, feet, hands or lower body; do not copy its clothes, face or pose. "):"")+
       (refChoice==="none-strict"?"Do not draw or fill in any body parts that are not visible in the first image — keep the same framing and crop, do not add legs, feet or lower body if they were not in the photo. ":"");
