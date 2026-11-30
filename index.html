@@ -328,8 +328,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* 人物底圖：寬螢幕左邊主圖、右邊照片庫 */
 .base-cols{display:block}
 @media(min-width:1024px){
-  #secLibrary .base-cols{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:8px 28px;align-items:start}
+  #secLibrary .base-cols{display:grid;grid-template-columns:minmax(320px,460px) minmax(0,1fr);gap:8px 28px;align-items:start}
   #secLibrary .base-lib .grid.photos{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  #page-base .main-photo{max-width:100%;max-height:68vh;aspect-ratio:3/4;margin:10px 0}
+  #secLibrary .row{justify-content:center}
 }
 /* 寬螢幕：表單與說明不要拉成一大長行 */
 @media(min-width:1200px){
@@ -2449,7 +2451,10 @@ function renderPhotos(){
   if(sel){ box.innerHTML=""; var img=document.createElement("img"); img.src=sel.dataUrl; img.alt="目前選定的全身照"; box.appendChild(img); }
   else box.innerHTML="<span class='kv'>"+(state.photos.length?"點下面任何一張照片，大圖就會顯示在這裡。":"還沒有照片，先到「單張上傳」上傳一張全身照。")+"</span>";
   var g=$("photoGrid"); g.innerHTML="";
-  state.photos.forEach(function(p){
+  /* 顯示順序：一般單張上傳 → 多角度 → 姿勢照（同組維持原本順序） */
+  var photoRank=function(p){ return p.pose?2:(p.multiView?1:0); };
+  var orderedPhotos=state.photos.slice().sort(function(a,b){ return photoRank(a)-photoRank(b); });
+  orderedPhotos.forEach(function(p){
     var wrap=document.createElement("div"); wrap.style.position="relative";
     var b=document.createElement("button"); b.className="thumb"+(p.id===state.selectedPhotoId?" sel":"");
     b.style.width="100%";
