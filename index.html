@@ -170,6 +170,18 @@ html.lock-pending body{overflow:hidden}
 #vinfo .vprice{font-size:.85rem;color:#d9c6b3}
 #vinfo .vmeta{font-size:.82rem;color:#c9b8a6;margin:10px 0 8px}
 #vinfo .vmodel{font-size:.82rem;color:#c9b8a6;white-space:pre-wrap;line-height:1.5}
+#vinfo .vurl{margin-top:4px}
+#vinfo .vurl a{color:#f0b9a4;font-size:.85rem;text-decoration:underline}
+@media (min-width:861px){
+  /* 電腦版左側資訊欄字體加大一倍（2026-11-30 使用者指定） */
+  #vinfo{width:380px;flex-basis:380px}
+  #vinfo h3{font-size:2.1rem}
+  #vinfo .vbrand,#vinfo .vprice{font-size:1.7rem}
+  #vinfo .vname{font-size:2rem}
+  #vinfo .vmeta,#vinfo .vmodel{font-size:1.5rem;line-height:1.5}
+  #vinfo .vurl a{font-size:1.5rem}
+  #vinfo .vitem{padding-bottom:14px;margin-bottom:16px}
+}
 @media (max-width:860px){
   #vbody{flex-direction:column}
   #vinfo{order:0;width:auto;flex:0 0 auto;max-height:32vh;padding:10px 14px;border-right:0;border-top:1px solid #57493e}
@@ -316,8 +328,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* 人物底圖：寬螢幕左邊主圖、右邊照片庫 */
 .base-cols{display:block}
 @media(min-width:1024px){
-  #secPhotos .base-cols{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:8px 28px;align-items:start}
-  #secPhotos .base-lib .grid.photos{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  #secLibrary .base-cols{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:8px 28px;align-items:start}
+  #secLibrary .base-lib .grid.photos{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 }
 /* 寬螢幕：表單與說明不要拉成一大長行 */
 @media(min-width:1200px){
@@ -462,6 +474,7 @@ section.block > :first-child{margin-top:0}
 .refpick span{font-size:10.5px;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .refpick[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .refpick:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:560px){ #baseSeg button{font-size:.8rem;padding:8px 4px} }
 /* 長表單對話框（例如編輯衣服）改在框內捲動：不能超出視口被切掉、也不能捲不到底 */
 .modal{overflow-y:auto}
 .modal .mbox{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
@@ -759,10 +772,11 @@ section.block > :first-child{margin-top:0}
       <header class="page-head"><h1>我的衣櫥</h1><p class="psub">點照片就是選來試穿，再點一下取消，最多 3 件。</p></header>
     </section>
     <section class="page" id="page-base">
-      <header class="page-head"><h1>我的照片</h1><p class="psub">單張上傳：上傳單張或多張單人照片做為底圖<br>多角度生成：生成正面／左側／右側／後面的多角度底圖或自行上傳其他軟體生成的多角度照片</p></header>
+      <header class="page-head"><h1>我的照片</h1><p class="psub">已上傳照片：查看所有照片，點一張設為目前底圖<br>單張上傳：上傳單張或多張單人照片做為底圖<br>多角度生成：生成正面／左側／右側／後面的多角度底圖或自行上傳其他軟體生成的多角度照片</p></header>
       <p class="kv" style="margin:8px 0 0">需要姿勢參考？到 <a class="linklike" id="poseRefLink" href="https://omilic.com/?lang=zh&amp;view=pose" target="_blank" rel="noopener noreferrer">Open Pose &amp; Costume</a> 挑姿勢，下載圖片存檔後再回到姿勢照上傳照片。</p>
       <div class="seg" id="baseSeg">
-        <button type="button" class="on" data-sub="photos" aria-pressed="true">單張上傳</button>
+        <button type="button" class="on" data-sub="library" aria-pressed="true">已上傳照片</button>
+        <button type="button" data-sub="photos" aria-pressed="false">單張上傳</button>
         <button type="button" data-sub="angles" aria-pressed="false">多角度生成</button>
         <button type="button" data-sub="poses" aria-pressed="false">姿勢照</button>
       </div>
@@ -786,22 +800,29 @@ section.block > :first-child{margin-top:0}
     <p style="margin-top:8px"><button class="btn primary" id="rescueBannerBtn">找回這台裝置的資料</button></p>
   </div>
 
-  <!-- 1. 人物照片 -->
-  <section class="block" id="secPhotos">
-    <div class="sec-head"><h2>照片庫</h2><span class="hint">點任一張設為目前底圖；也可以生成下面的多角度底圖來用。</span></div>
+  <!-- 1a. 已上傳照片（預設分頁） -->
+  <section class="block" id="secLibrary">
+    <div class="sec-head"><h2>已上傳照片</h2><span class="hint">點任一張設為目前底圖；每張可單獨刪除，也可以生成下面的多角度底圖來用。</span></div>
     <div class="base-cols"><div class="base-main">
-    <div class="main-photo" id="mainPhotoBox"><span class="kv">還沒有選照片，先上傳一張全身照。</span></div>
+    <div class="main-photo" id="mainPhotoBox"><span class="kv">還沒有選照片，先到「單張上傳」上傳一張全身照。</span></div>
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
-      <label class="btn primary" for="photoUpload">上傳全身照</label>
-      <input type="file" id="photoUpload" accept="image/*" multiple hidden />
       <button class="btn" id="photoReplaceBtn">換目前這張</button>
       <input type="file" id="photoReplaceFile" aria-label="換目前這張的圖檔" accept="image/*" hidden />
       <button class="btn danger" id="photoDeleteBtn">刪除目前這張</button>
     </div>
     </div><div class="base-lib">
-    <p class="kv" style="margin:0 0 8px">照片庫 <span id="photoCount">0</span> 張（可多選上傳，每張可逐張刪除；偵測到多角度拼圖會自動標記 4 視角）</p>
+    <p class="kv" style="margin:0 0 8px">共 <span id="photoCount">0</span> 張（照片庫；偵測到多角度拼圖會自動標記 4 視角）</p>
     <div class="grid photos" id="photoGrid"></div>
     </div></div>
+  </section>
+
+  <!-- 1b. 單張上傳（只放上傳） -->
+  <section class="block" id="secPhotos" style="display:none">
+    <div class="sec-head"><h2>單張上傳</h2><span class="hint">上傳單張或多張單人照片做為底圖；上傳後會出現在「已上傳照片」。</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <label class="btn primary" for="photoUpload">上傳全身照</label>
+      <input type="file" id="photoUpload" accept="image/*" multiple hidden />
+    </div>
   </section>
 
   <!-- 2. 衣櫃 -->
@@ -2426,7 +2447,7 @@ function renderPhotos(){
   $("photoCount").textContent=state.photos.length;
   var box=$("mainPhotoBox"), sel=selectedPhoto();
   if(sel){ box.innerHTML=""; var img=document.createElement("img"); img.src=sel.dataUrl; img.alt="目前選定的全身照"; box.appendChild(img); }
-  else box.innerHTML="<span class='kv'>"+(state.photos.length?"點下面任何一張照片，大圖就會顯示在這裡。":"還沒有照片，先從下面上傳一張全身照。")+"</span>";
+  else box.innerHTML="<span class='kv'>"+(state.photos.length?"點下面任何一張照片，大圖就會顯示在這裡。":"還沒有照片，先到「單張上傳」上傳一張全身照。")+"</span>";
   var g=$("photoGrid"); g.innerHTML="";
   state.photos.forEach(function(p){
     var wrap=document.createElement("div"); wrap.style.position="relative";
@@ -2473,6 +2494,7 @@ $("photoUpload").addEventListener("change", async function(){
     }catch(e){ toast("有一張照片讀不到，已跳過。"); }
   }
   renderPhotos(); renderTryonSummary(); renderAngleGroups();
+  setBaseSub("library");
 });
 $("photoReplaceBtn").addEventListener("click", function(){
   if(!selectedPhoto()){ toast("先選一張照片再換。"); return; }
@@ -3303,7 +3325,7 @@ function renderSceneChips(){
     box.appendChild(b);
   });
   if($("bgRefClear")) $("bgRefClear").style.display=bgRefDataUrl?"inline-flex":"none";
-  if($("bgRefNote")) $("bgRefNote").textContent=bgRefDataUrl?"已上傳背景參考圖，生成時會把人物貼到這張背景上。":"";
+  if($("bgRefNote")) $("bgRefNote").textContent=bgRefDataUrl?"已上傳背景參考圖：生成時會把人物放進這張背景，並要求光源、色溫與影子一致。":"";
 }
 $("bgRefFile").addEventListener("change", async function(){
   var f=this.files&&this.files[0]; this.value=""; if(!f) return;
@@ -3464,9 +3486,9 @@ async function runTryon(){
   }
   var bgClause;
   if(bgRefDataUrl){
-    bgClause="The last image is a BACKGROUND reference only: place the person onto that background, matching perspective, scale and lighting; never copy any people, logos, text or clothes from it. ";
+    bgClause="The last image is a BACKGROUND reference only: place the person into that scene so they look naturally photographed there. Match the background's light direction, colour temperature, brightness and shadows; add a soft contact shadow under the feet and blend the edges of the person into the background so they never look pasted on. Keep the person's own face and clothes unchanged; never copy any people, logos, text or clothes from the background image. ";
   }else if(sceneChoice && sceneChoice!=="photo"){
-    bgClause="Replace the background with a realistic "+sceneText()+" scene; match the person's lighting and perspective to the new background. ";
+    bgClause="Replace the background with a realistic "+sceneText()+" scene; match the person's light direction, colour temperature, brightness and shadows to the new background, add a soft contact shadow under the feet and blend the edges so the person looks naturally photographed there and never pasted on. ";
   }else if(sceneChoice==="photo"){
     bgClause="Keep the original background from the person's own photo — do not replace, redraw or blur the background behind the person. ";
   }else{
@@ -3487,7 +3509,7 @@ async function runTryon(){
     $("tryonProg").style.width="90%"; hudSet(93,"收到回應，整理圖片中");
     var finalUrl=out.indexOf("data:")===0?out:await imageUrlToDataUrl(out).catch(function(){return out;});
     var rec={ id:uid(), dataUrl:finalUrl, items:items.map(function(w){return w.name;}).join("、"), when:new Date().toLocaleString("zh-TW"), createdAt:Date.now(),
-      itemsInfo:items.map(function(w){ return { brand:(w.brand||"").trim(), name:w.name||"", price:(w.price||"").trim() }; }),
+      itemsInfo:items.map(function(w){ return { brand:(w.brand||"").trim(), name:w.name||"", price:(w.price||"").trim(), url:(w.url||"").trim() }; }),
       scene:sceneChoice, sceneLabel:sceneLabel(), bgUsed:!!bgRefDataUrl, poseBase:!!base.pose,
       vendor:vendorLabel(m), modelName:m.modelName, modelId:m.modelId, extra:extra };
     await idbPut("results",rec); state.results.unshift(rec);
@@ -3910,6 +3932,7 @@ function renderViewerInfo(r){
       (it.brand?"<div class='vbrand'>"+esc(it.brand)+"</div>":"")+
       "<div class='vname'>"+esc(it.name||"")+"</div>"+
       (it.price?"<div class='vprice'>價格："+esc(it.price)+"</div>":"")+
+      (it.url?"<div class='vurl'><a href='"+esc(it.url)+"' target='_blank' rel='noopener noreferrer'>商品連結 ↗</a></div>":"")+
     "</div>";
   });
   if(r.when) html+="<div class='vmeta'>"+esc(r.when)+"</div>";
@@ -4685,6 +4708,7 @@ function setupPages(){
   if(fitting && $("secTryon")) fitting.appendChild($("secTryon"));
   if(hist && $("historyBlock")) hist.appendChild($("historyBlock"));
   if(ward && $("secWardrobe")) ward.appendChild($("secWardrobe"));
+  if(base && $("secLibrary")) base.appendChild($("secLibrary"));
   if(base && $("secPhotos")) base.appendChild($("secPhotos"));
   if(base && $("secAngles")) base.appendChild($("secAngles"));
   if(base && $("secPoses")) base.appendChild($("secPoses"));
@@ -4718,10 +4742,12 @@ function setBaseSub(name){
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on?"true":"false");
   });
+  if($("secLibrary")) $("secLibrary").style.display = name==="library" ? "" : "none";
   if($("secPhotos")) $("secPhotos").style.display = name==="photos" ? "" : "none";
   if($("secAngles")) $("secAngles").style.display = name==="angles" ? "" : "none";
   if($("secPoses")) $("secPoses").style.display = name==="poses" ? "" : "none";
   if(name==="poses") renderPoseGrid();
+  if(name==="library") renderPhotos();
 }
 /* API模型頁：新增模型／已儲存的模型 兩個檢視 */
 function setModelSub(name){
@@ -4763,7 +4789,7 @@ function bindNav(){
     if(name==="add" && editingModelId){ resetModelForm(); renderModels(); }
     setModelSub(name);
   });
-  if($("baseMoreBtn")) $("baseMoreBtn").addEventListener("click", function(){ switchPage("base"); setBaseSub("photos"); });
+  if($("baseMoreBtn")) $("baseMoreBtn").addEventListener("click", function(){ switchPage("base"); setBaseSub("library"); });
   if($("wardrobeMoreBtn")) $("wardrobeMoreBtn").addEventListener("click", function(){ switchPage("wardrobe"); });
   if($("tryonModelLink")) $("tryonModelLink").addEventListener("click", function(){ switchPage("models"); });
 }
@@ -5556,7 +5582,7 @@ $("exportBtn").addEventListener("click", function(){
   setupPages();
   applyLocalModeUI();
   bindNav();
-  setBaseSub("photos");
+  setBaseSub("library");
   loadModelCache();
   loadRefChoice();
   fillVendorSelect();
