@@ -1408,6 +1408,16 @@ function loadSettings(){
       migrated=true;
     }
   });
+  /* 舊資料：以前只存在本機的畫質對應表，把它的 id 回填到模型紀錄上，才會跟著雲端同步。 */
+  var qmap=readQualityMap()[state.userId||"guest"]||{}, qby=qmap.byVendor||{}, qfixed=false;
+  state.models.forEach(function(m){
+    if(m.quality) return;
+    var p=qby[m.vendor];
+    if(!p) return;
+    if(p.normal===m.id){ m.quality="normal"; qfixed=true; }
+    else if(p.high===m.id){ m.quality="high"; qfixed=true; }
+  });
+  if(qfixed) saveModels({noStamp:true});
   if(migrated) saveModels();
 }
 function saveModels(opts){
@@ -1468,6 +1478,12 @@ function qualityHighOf(m){
 function vendorQualityPair(vendor){
   var list=state.models.filter(function(m){ return m.vendor===vendor; });
   var n=qualityChoiceFor(vendor, false), h=qualityChoiceFor(vendor, true);
+  /* 使用者自己在表單選的「一般／高畫質」會記在模型紀錄的 quality 欄位上，跟著模型一起同步。
+     有這個欄位就以它為準，名稱（4B／9B／lite…）只有在模型從來沒被設定過時才拿來猜。 */
+  var qnRec=list.filter(function(m){ return m.quality==="normal"; })[0]||null;
+  var qhRec=list.filter(function(m){ return m.quality==="high"; })[0]||null;
+  if(qnRec) n=qnRec;
+  if(qhRec) h=qhRec;
   if(!n){
     /* 名稱有 lite／mini／4B 的先當一般畫質：這樣不管「使用中」是哪一組，
        一般／高畫質的配對都不會因為切換畫質而對調（isLowName 在下面宣告，會提升）。 */
@@ -2138,6 +2154,10 @@ $("mSaveBtn").addEventListener("click", async function(){
       }
     }
   }
+  /* 把「這次在表單裡選的一般／高畫質」寫進模型本身（quality），不再只存在本機的畫質對應表；
+     這樣換裝置、從雲端同步回來，卡片上的標籤還是一樣。 */
+  if(highRec && highRec!==rec){ rec.quality="normal"; highRec.quality="high"; }
+  else if(!rec.quality){ rec.quality="normal"; }
   var wasEditing=!!editing;
   if(editing){
     var idx=state.models.findIndex(function(x){ return x.id===editing.id; });
@@ -2175,11 +2195,19 @@ function listOrderedModels(){
   vendors.forEach(function(v){
     var list=groups[v].slice(), seen={}, ordered=[];
     var pair=vendorQualityPair(v);
+    /* 同一個廠商固定「一般畫質模型在上、高畫質模型在下」（2026-11-30 指定）：
+       pair.normal／pair.high 先照這個順序排，剩下的再用角色當第二道保險，
+       最後才依模型名稱排，避免哪一天 pair 取不到時又冒出高畫質在上面。 */
+    function restRank(m){ var r=qualityRoleOf(m); return r==="normal"?0:(r==="high"?1:2); }
     [pair.normal,pair.high].forEach(function(m){
       if(m && !seen[m.id] && list.some(function(x){ return x.id===m.id; })){ ordered.push(m); seen[m.id]=1; }
     });
     list.filter(function(m){ return !seen[m.id]; })
-        .sort(function(a,b){ return String(a.modelName||"").localeCompare(String(b.modelName||""),"zh-Hant"); })
+        .sort(function(a,b){
+          var d=restRank(a)-restRank(b);
+          if(d) return d;
+          return String(a.modelName||"").localeCompare(String(b.modelName||""),"zh-Hant");
+        })
         .forEach(function(m){ ordered.push(m); });
     out=out.concat(ordered);
   });
@@ -2228,6 +2256,8 @@ function renderModels(){
         } else if(act==="use"){
           requirePassword("切換使用中的模型為「"+m.modelName+"」", function(){
             /* 設為使用中＝這一組也成為該廠商的一般畫質模型（高畫質對應不動） */
+            state.models.forEach(function(x){ if(x.vendor===m.vendor && x.id!==m.id && x.quality==="normal") delete x.quality; });
+            m.quality="normal";
             state.activeModelId=m.id; saveQualityChoices(m.id); saveModels();
             renderModels(); renderTryonSummary(); toast("已切換使用中的模型。");
           });
