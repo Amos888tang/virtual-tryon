@@ -240,7 +240,7 @@ body{padding-bottom:70px}
 .recent{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
 .rchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);
   border:1px solid var(--line);border-radius:12px;padding:8px;width:80px;cursor:pointer;font-family:inherit}
-.rchip img{width:56px;height:72px;object-fit:contain;border-radius:8px;background:var(--surface2)}
+.rchip img{width:56px;height:72px;object-fit:cover;border-radius:8px;background:var(--surface2)}
 .rchip span{font-size:11px;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rchip.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 
@@ -310,7 +310,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(min-width:1024px){
   #page-fitting .recent{gap:10px;padding-bottom:8px}
   #page-fitting .rchip{width:226px;padding:8px}
-  #page-fitting .rchip img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;border-radius:10px}
+  #page-fitting .rchip img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
   #page-fitting .rchip span{font-size:.82rem;max-width:100%}
 }
 /* 人物底圖：寬螢幕左邊主圖、右邊照片庫 */
@@ -883,7 +883,7 @@ section.block > :first-child{margin-top:0}
     <label class="fl" for="tryonExtra">補充提示詞（可留空，留空就用預設的試穿指令）</label>
     <textarea id="tryonExtra" rows="3" placeholder="例：外套不要扣起來、褲管要蓋住鞋面、光線自然一點、保留原本背景"></textarea>
     <p class="kv" style="margin-top:4px">這裡寫的會附加在預設指令後面，不會蓋掉「保留臉部、髮型、姿勢與身形」那些要求。確認上面的照片都對，再按開始試穿。</p>
-    <p class="kv" style="margin:10px 0 4px"><strong>場景</strong>（可留空；選了就把人物換到這個背景。上傳背景參考圖後以圖片為準）</p>
+    <p class="kv" style="margin:10px 0 4px"><strong>場景</strong>（不需場景＝用人物照原本的背景；選了場景就把人物換到那個背景；上傳背景參考圖後以圖片為準）</p>
     <div id="sceneChips" style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin" role="group" aria-label="場景"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center">
       <label class="btn small" for="bgRefFile">上傳背景參考圖</label>
@@ -3287,11 +3287,11 @@ var SCENES=[
 var sceneChoice="", bgRefDataUrl="";
 function sceneMeta(){ return SCENES.filter(function(x){ return x.k===sceneChoice; })[0]||null; }
 function sceneText(){ var s=sceneMeta(); return s?s.text:""; }
-function sceneLabel(){ var s=sceneMeta(); return s?s.label:""; }
+function sceneLabel(){ if(sceneChoice==="photo") return "不需場景"; var s=sceneMeta(); return s?s.label:""; }
 function renderSceneChips(){
   var box=$("sceneChips"); if(!box) return;
   box.innerHTML="";
-  [{k:"",label:"不指定"}].concat(SCENES).forEach(function(sc){
+  [{k:"photo",label:"不需場景"},{k:"",label:"不指定"}].concat(SCENES).forEach(function(sc){
     var b=document.createElement("button"); b.type="button"; b.className="wf-chip";
     b.setAttribute("aria-pressed", sceneChoice===sc.k?"true":"false");
     b.textContent=sc.label;
@@ -3465,8 +3465,10 @@ async function runTryon(){
   var bgClause;
   if(bgRefDataUrl){
     bgClause="The last image is a BACKGROUND reference only: place the person onto that background, matching perspective, scale and lighting; never copy any people, logos, text or clothes from it. ";
-  }else if(sceneChoice){
+  }else if(sceneChoice && sceneChoice!=="photo"){
     bgClause="Replace the background with a realistic "+sceneText()+" scene; match the person's lighting and perspective to the new background. ";
+  }else if(sceneChoice==="photo"){
+    bgClause="Keep the original background from the person's own photo — do not replace, redraw or blur the background behind the person. ";
   }else{
     bgClause=(base.pose||base.fromAngles)?"Use a clean neutral studio background.":"Keep the original background and lighting.";
   }
