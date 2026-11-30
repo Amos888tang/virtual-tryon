@@ -587,12 +587,11 @@ section.block > :first-child{margin-top:0}
 .page-head h1::before{content:"";flex:0 0 auto;width:.72em;height:.72em;border-radius:.16em;background:var(--pageLogo) center/contain no-repeat}
 </style>
 <script>
-/* 這段要比頁面內容更早跑：只要使用者設過密碼，就先把解鎖畫面掛上，
-   不然底下的照片、模型清單會先閃一下才被遮住（等 JS 跑完才遮就太晚了）。 */
+/* 這段要比頁面內容更早跑：這個程式每次開啟都要登入，所以一律先把登入畫面掛上，
+   不然底下的照片、模型清單會先閃一下才被遮住（等 JS 跑完才遮就太晚了）。
+   原本只在「這台裝置有帳號」時才掛，第一次使用（還沒有帳號）反而會閃，改成一律掛。 */
 (function(){
-  try{
-    if(localStorage.getItem("tryonStatic.accounts.v1")) document.documentElement.classList.add("auth-pending");
-  }catch(e){}
+  try{ document.documentElement.classList.add("auth-pending"); }catch(e){}
 })();
 </script>
 </head>
@@ -715,7 +714,7 @@ section.block > :first-child{margin-top:0}
       <header class="page-head"><h1>我的衣櫥</h1><p class="psub">點照片就是選來試穿，再點一下取消，最多 3 件。</p></header>
     </section>
     <section class="page" id="page-base">
-      <header class="page-head"><h1>我的照片</h1><p class="psub">單張上傳，或生成正面／左側／右側／後面的多角度底圖。</p></header>
+      <header class="page-head"><h1>我的照片</h1><p class="psub">單張上傳：上傳單張或多張單人照片做為底圖<br>多角度生成：生成正面／左側／右側／後面的多角度底圖或自行上傳其他軟體生成的多角度照片</p></header>
       <div class="seg" id="baseSeg">
         <button type="button" class="on" data-sub="photos" aria-pressed="true">單張上傳</button>
         <button type="button" data-sub="angles" aria-pressed="false">多角度生成</button>
@@ -729,7 +728,7 @@ section.block > :first-child{margin-top:0}
       </div>
     </section>
     <section class="page" id="page-settings">
-      <header class="page-head"><h1>設定</h1><p class="psub">帳號、同步、備份與垃圾桶。</p></header>
+      <header class="page-head"><h1>設定</h1><p class="psub">帳號、同步與備份。</p></header>
       <div class="block acctblock" id="acctBlock" style="display:none"><span class="kv" id="whoWrap" style="display:none">目前使用者：<strong id="whoami"></strong>　<button class="linklike" id="logoutBtn">登出</button></span><div style="margin-top:8px"><button class="btn small" id="copyFromBtn">複製其他帳號的衣櫥與模型</button></div></div>
     </section>
   </main>
@@ -998,7 +997,7 @@ section.block > :first-child{margin-top:0}
 
   <!-- 7. 垃圾桶 -->
   <section class="block" id="secTrash">
-    <div class="sec-head"><h2>垃圾桶</h2><span class="hint">刪掉的東西先來這裡，30 天內可以還原；「永久刪除」才會從所有裝置與雲端一起刪掉。超過 30 天會自動清空。</span><button class="btn small danger" id="trashClearAllBtn" style="margin-left:auto">全部清空</button></div>
+    <div class="sec-head"><h2>垃圾桶（已刪除的照片）</h2><span class="hint">刪掉的東西先來這裡，30 天內可以還原；「永久刪除」才會從所有裝置與雲端一起刪掉。超過 30 天會自動清空。</span><button class="btn small danger" id="trashClearAllBtn" style="margin-left:auto">全部清空</button></div>
     <div class="grid cards" id="trashGrid"></div>
     <div class="empty" id="trashEmpty">垃圾桶是空的。刪掉的東西會先放這裡，可以還原。</div>
   </section>
@@ -3930,6 +3929,7 @@ $("logoutBtn").addEventListener("click", function(){ logoutAccount(); toast("已
     var b=document.createElement("button");
     b.type="button"; b.className="btn small pageLogout"; b.textContent="登出";
     b.setAttribute("aria-label","登出目前帳號");
+    b.style.display="none";   /* 未登入時先隱藏，登入後由 syncPageLogout() 打開 */
     b.addEventListener("click", function(){ logoutAccount(); toast("已登出，換人使用請用自己的帳號登入。"); });
     h.appendChild(b);
   });
@@ -4142,7 +4142,7 @@ async function dedupePhotosByFp(){
   }
   if(!dupes.length) return 0;
   for(var j=0;j<dupes.length;j++) await trashItem("photos", dupes[j]);
-  toast("已把 "+dupes.length+" 張重複照片移進垃圾桶（「設定」頁的垃圾桶可還原）。");
+  toast("已把 "+dupes.length+" 張重複照片移進垃圾桶（「試穿紀錄」頁的垃圾桶可還原）。");
   return dupes.length;
 }
 async function dataInventory(){
@@ -4296,7 +4296,8 @@ function setupPages(){
   if(models && $("secModels")) models.appendChild($("secModels"));
   if(models && $("priceNote")) models.appendChild($("priceNote"));
   if(sets && $("secBackup")) sets.appendChild($("secBackup"));
-  if(sets && $("secTrash")) sets.appendChild($("secTrash"));
+  /* 垃圾桶放在試穿紀錄頁最下面（2026-11-30 使用者指定），功能不動 */
+  if(hist && $("secTrash")) hist.appendChild($("secTrash"));
   if(sets && $("rescueBanner")) sets.appendChild($("rescueBanner"));
   if(sets){
     var ver=document.createElement("p"); ver.className="verline"; ver.textContent="虛擬試穿 V2・2026-11-25";
@@ -5126,7 +5127,7 @@ function localDistHtml(html){
   var flag="<script>window.__TRYON_LOCAL__=true;<\/script>\n</head>";
   return html.replace("</head>", flag);
 }
-/* 單機版：設定頁只留備份與垃圾桶；雲端同步的按鈕、狀態與說明全部收起來 */
+/* 單機版：設定頁只留備份；雲端同步的按鈕、狀態與說明全部收起來 */
 function applyLocalModeUI(){
   if(!LOCAL_DIST) return;
   var row=$("syncNowBtn")?$("syncNowBtn").parentElement:null;
@@ -5138,7 +5139,7 @@ function applyLocalModeUI(){
   if($("authCloudNote")) $("authCloudNote").innerHTML="這是單機版：資料只存在這台裝置的瀏覽器裡，<strong>沒有雲端同步功能</strong>。要換裝置請用「設定」頁的匯出／匯入備份檔自行搬移。";
   /* 設定頁的副標與垃圾桶說明也不要提到同步／雲端 */
   var psub=document.querySelector("#page-settings .page-head .psub");
-  if(psub) psub.textContent="帳號、備份與垃圾桶。";
+  if(psub) psub.textContent="帳號與備份。";
   var th=document.querySelector("#secTrash .sec-head .hint");
   if(th) th.textContent="刪掉的東西先來這裡，30 天內可以還原；「永久刪除」會直接刪掉。超過 30 天會自動清空。";
 }
