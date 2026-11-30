@@ -421,6 +421,18 @@ section.block > :first-child{margin-top:0}
 
 /* a11y 2026-11-28：衣櫥照片由 div 改為 <button>，歸零按鈕預設樣式並補鍵盤焦點 */
 .wcard button.ph{width:100%;margin:0;border:0;border-radius:0;font:inherit;color:inherit;text-align:inherit;background:var(--surface2);-webkit-appearance:none;appearance:none}
+.wfilter{display:flex;flex-direction:column;gap:6px;margin:10px 0 6px}
+.wfilter .wf-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.wf-chip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:2.5rem;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:.92rem;font-weight:500;cursor:pointer;white-space:nowrap}
+.wf-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.wf-chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wfilter .wf-row::-webkit-scrollbar{height:6px}
+.wfilter .wf-row::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+.wfilter .wf-row::-webkit-scrollbar-track{background:transparent}
+/* 長表單對話框（例如編輯衣服）改在框內捲動：不能超出視口被切掉、也不能捲不到底 */
+.modal{overflow-y:auto}
+.modal .mbox{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+@media (max-width:560px){.wf-chip{font-size:.98rem}}
 .wcard button.ph:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 /* a11y 2026-11-28 P2-6：衣櫥卡片四顆按鈕（複製／編輯／刪除／放大）
    390px 下改成兩排各兩顆、每顆 44px 高（原本 32px，且放大已被擠到第二排單獨一行） */
@@ -792,6 +804,10 @@ section.block > :first-child{margin-top:0}
     </div>
     <hr class="sep" />
     <p class="kv">已選來試穿：<span id="wSelCount">0</span> / 3 件</p>
+    <div class="wfilter" id="wFilter">
+      <div class="wf-row" id="wFilterCat" role="group" aria-label="按分類篩選"></div>
+      <div class="wf-row" id="wFilterBrand" role="group" aria-label="按品牌篩選"></div>
+    </div>
     <div class="grid cards" id="wardrobeGrid"></div>
     <div class="empty" id="wardrobeEmpty">衣櫃還是空的，用上面上傳照片或貼連結新增第一件。</div>
   </section>
@@ -1383,6 +1399,7 @@ var state={
   selectedPhotoId:null, selectedWardrobe:{}, activeAngleGroupId:null,
   models:[], activeModelId:null, unlocked:false, userId:null, accountEmail:"",
   trash:[],
+  wFilter:{cat:"all", brand:"all"},
   lastTryonFail:null
 };
 function rawModels(){ try{ return JSON.parse(localStorage.getItem(LS_MODELS)||"[]"); }catch(e){ return []; } }
@@ -2509,6 +2526,61 @@ $("wSaveBtn").addEventListener("click", async function(){
   $("wName").value=""; $("wBrand").value=""; $("wPrice").value=""; $("wUrl").value=""; $("wNote").value=""; $("wLink").value="";
   renderWardrobe();
 });
+/* 衣櫥篩選：分類一排、品牌一排，可以疊加（先點外套再點品牌＝只看該品牌的外套）。
+   「全部」＝兩種篩選都清掉；「全部品牌」只清品牌、保留分類。 */
+var wFilterSig="";
+function wardrobeCats(){
+  var arr=CATEGORIES.slice();
+  state.wardrobe.forEach(function(w){ var c=w.category||""; if(c&&arr.indexOf(c)<0) arr.push(c); });
+  return arr;
+}
+function wardrobeBrands(){
+  var m={};
+  state.wardrobe.forEach(function(w){ var b=(w.brand||"").trim(); if(b) m[b]=(m[b]||0)+1; });
+  return Object.keys(m).sort(function(a,b){ return (m[b]-m[a])||a.localeCompare(b,"zh-Hant"); });
+}
+function wardrobeFiltered(){
+  return state.wardrobe.filter(function(w){
+    if(state.wFilter.cat!=="all" && (w.category||"")!==state.wFilter.cat) return false;
+    if(state.wFilter.brand!=="all" && (w.brand||"").trim()!==state.wFilter.brand) return false;
+    return true;
+  });
+}
+function setWardrobeFilter(kind, value){
+  if(kind==="cat" && value==="all"){ state.wFilter.cat="all"; state.wFilter.brand="all"; }
+  else if(kind==="brand" && value==="all"){ state.wFilter.brand="all"; }
+  else { state.wFilter[kind]=value; }
+  wFilterSig=""; renderWardrobe();
+}
+function renderWardrobeFilter(){
+  var cats=wardrobeCats(), brands=wardrobeBrands();
+  /* 分類被改掉、品牌被改名的話，把失效的篩選收回「全部」，不然會一片空白 */
+  if(state.wFilter.cat!=="all" && cats.indexOf(state.wFilter.cat)<0) state.wFilter.cat="all";
+  if(state.wFilter.brand!=="all" && brands.indexOf(state.wFilter.brand)<0) state.wFilter.brand="all";
+  var sig=JSON.stringify([cats,brands,state.wFilter]);
+  if(sig===wFilterSig) return;
+  var active=document.activeElement, focusKey=null;
+  if(active && active.classList && active.classList.contains("wf-chip")) focusKey=active.getAttribute("data-f");
+  function chips(box, items, kind, current, allLabel){
+    box.innerHTML="";
+    ["all"].concat(items).forEach(function(v){
+      var b=document.createElement("button");
+      b.type="button"; b.className="wf-chip"; b.setAttribute("data-f", kind+":"+v);
+      b.setAttribute("aria-pressed", current===v?"true":"false");
+      b.textContent=(v==="all")?allLabel:v;
+      b.addEventListener("click", function(){ setWardrobeFilter(kind, v); });
+      box.appendChild(b);
+    });
+  }
+  chips($("wFilterCat"), cats, "cat", state.wFilter.cat, "全部");
+  chips($("wFilterBrand"), brands, "brand", state.wFilter.brand, "全部品牌");
+  $("wFilterBrand").style.display=brands.length?"":"none";
+  if(focusKey){
+    var all=document.querySelectorAll(".wf-chip");
+    for(var i=0;i<all.length;i++){ if(all[i].getAttribute("data-f")===focusKey){ all[i].focus(); break; } }
+  }
+  wFilterSig=sig;
+}
 function renderWardrobe(){
   /* 選取會重繪整個網格，鍵盤使用者按 Enter/Space 後焦點會掉到 body、要重 Tab 一輪，
      所以先記住正在哪一件上，畫完再放回去 */
@@ -2516,11 +2588,14 @@ function renderWardrobe(){
   if(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("ph")){
     keepFocus=document.activeElement.getAttribute("data-wid");
   }
+  renderWardrobeFilter();
   var g=$("wardrobeGrid"); g.innerHTML="";
-  $("wardrobeEmpty").style.display=state.wardrobe.length?"none":"block";
+  var list=wardrobeFiltered();
+  $("wardrobeEmpty").style.display=list.length?"none":"block";
+  $("wardrobeEmpty").textContent=list.length?"":(state.wardrobe.length?"這個篩選沒有衣服，點「全部」看全部。":"衣櫃還是空的，用上面上傳照片或貼連結新增第一件。");
   var selCount=Object.keys(state.selectedWardrobe).filter(function(k){return state.selectedWardrobe[k];}).length;
   $("wSelCount").textContent=selCount;
-  state.wardrobe.forEach(function(w){
+  list.forEach(function(w){
     var on=!!state.selectedWardrobe[w.id];
     var card=document.createElement("div"); card.className="card wcard"+(on?" wardrobe-sel":"");
     var noteUrl=(w.note||"").match(/https?:\/\/\S+/);
