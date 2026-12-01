@@ -405,7 +405,6 @@ section.block{background:transparent;border:0;border-top:1px solid var(--line);b
 .sec-head h2{font-family:"Noto Serif TC","Songti TC","Noto Serif CJK TC","PMingLiU",serif !important;font-size:1.32rem;font-weight:700;letter-spacing:.01em}
 .sec-head .hint{color:var(--ink2);font-size:.82rem;line-height:1.6;max-width:78ch}
 .notice{background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:18px 0;margin:0}
-#rescueBanner{border-top:2px solid var(--warn);border-bottom:2px solid var(--warn)}
 #editBanner{border-top:1px solid var(--accent);border-bottom:1px solid var(--accent);background:transparent;padding:12px 0}
 
 /* 步驟：空心襯線數字 */
@@ -844,11 +843,6 @@ section.block > :first-child{margin-top:0}
     </section>
   </main>
 
-  <div class="notice" id="rescueBanner" style="display:none;border-color:var(--warn)">
-    <p><strong>這台裝置還有 <span id="rescueCount">0</span> 筆資料不屬於目前這個帳號</strong></p>
-    <p class="small">可能是你之前用本機帳號（沒有連雲端）時建立的照片、衣櫃、成品、多角度或模型。它們還在這台裝置裡，只是換帳號後不會顯示。按下面這顆就會把它們收進目前的帳號並上傳。</p>
-    <p style="margin-top:8px"><button class="btn primary" id="rescueBannerBtn">找回這台裝置的資料</button></p>
-  </div>
 
   <!-- 1a. 已上傳照片（預設分頁） -->
   <section class="block" id="secLibrary">
@@ -4707,7 +4701,6 @@ function logoutAccount(){
   state.lastTryonFail=null; state.trash=[];
   $("whoWrap").style.display="none"; $("acctBlock").style.display="none"; $("whoami").textContent="";
   syncPageLogout();
-  showRescueBanner(0);
   renderPhotos(); renderWardrobe(); renderResults(); renderAngleGroups(); renderModels(); renderTryonSummary(); renderTrash();
   document.documentElement.classList.add("auth-pending");
   var wasUser=state.accountEmail;
@@ -4756,7 +4749,7 @@ async function upgradeLocalToCloud(email,pw,acc){
   }
   await cloudRegister(email,pw);
   try{ localStorage.setItem("tryonStatic.lastLocalUser.v1", acc.id); }catch(e){}
-  await startCloudSession(pw);
+  await startCloudSession(pw, acc.id);
   try{ localStorage.setItem("tryonStatic.lastEmail.v1", email); }catch(e){}
   return true;
 }
@@ -4919,7 +4912,7 @@ async function renderDataLine(){
     el.textContent="這台裝置的資料：照片 "+inv.photos.total+"（屬於你 "+inv.photos.mine+"）、衣櫃 "+
       inv.wardrobe.total+"（屬於你 "+inv.wardrobe.mine+"）、成品 "+inv.results.total+"（屬於你 "+inv.results.mine+
       "）、多角度 "+inv.angleGroups.total+"（屬於你 "+inv.angleGroups.mine+"）、模型 "+inv.models.total+"（屬於你 "+
-      inv.models.mine+"）"+(inv.orphan>0?("　← 有 "+inv.orphan+" 筆不屬於目前帳號"):"");
+      inv.models.mine+"）";
   }catch(e){ el.textContent="這台裝置的資料：讀不到（瀏覽器不支援 IndexedDB？）"; }
 }
 async function dedupePhotosByFp(){
@@ -4955,19 +4948,6 @@ async function dataInventory(){
   inv.orphan=allTotal-mineTotal;
   return inv;
 }
-function showRescueBanner(n){
-  var b=$("rescueBanner"); if(!b) return;
-  if(n>0){ $("rescueCount").textContent=n; b.style.display="block"; }
-  else b.style.display="none";
-}
-async function hintOrphanData(){
-  if(!state.userId){ showRescueBanner(0); return; }
-  try{
-    var inv=await dataInventory();
-    showRescueBanner(inv.orphan);
-    if(inv.orphan>0) toast("這台裝置還有 "+inv.orphan+" 筆資料不屬於目前帳號，最上面有「找回這台裝置的資料」可以按。");
-  }catch(e){}
-}
 /* 使用者按下去才會把「這台裝置上不屬於目前帳號」的資料全部收進目前帳號（會逐筆確認數量） */
 async function rescueLocalData(){
   if(!state.userId){ toast("請先登入再按這個。"); return; }
@@ -4996,7 +4976,6 @@ async function rescueLocalData(){
   await loadUserData();
   if(sessionKey) await loadKeysFromStorage();
   renderAll(); renderDataLine();
-  showRescueBanner(0);
   toast("已找回 "+n+" 筆資料，正在上傳到雲端…");
   if(syncEnabled() && syncToken) await syncNow({silent:true});
   setSyncStatus("已找回 "+n+" 筆，並同步完成");
@@ -5101,7 +5080,6 @@ function setupPages(){
   if(sets && $("secBackup")) sets.appendChild($("secBackup"));
   /* 垃圾桶放在試穿紀錄頁最下面（2026-11-30 使用者指定），功能不動 */
   if(hist && $("secTrash")) hist.appendChild($("secTrash"));
-  if(sets && $("rescueBanner")) sets.appendChild($("rescueBanner"));
   if(sets){
     var ver=document.createElement("p"); ver.className="verline"; ver.textContent="虛擬試穿 V2・2026-11-25";
     sets.appendChild(ver);
@@ -5661,36 +5639,37 @@ async function recoverPhotosFromCloud(){
     $("recoverPhotosBtn").disabled=false; $("recoverPhotosBtn").textContent="從雲端救回資料（照片／衣櫃／成品）";
   }
 }
-$("rescueBannerBtn").addEventListener("click", function(){ rescueLocalData().catch(function(e){ toast("找回失敗："+(e.message||e)); }); });
 $("syncBaseBtn").addEventListener("click", function(){
   var v=prompt("貼上同步伺服器網址（例：https://tryon-sync.你的帳號.workers.dev）\n留空按確定＝清除，只用本機。", syncBase());
   if(v===null) return;
   setSyncBase(v.trim());
   toast(syncBase()?("已設定同步伺服器："+syncBase()):"已清除同步伺服器，回到只用本機");
 });
-async function adoptLocalIntoCloud(){
-  /* 換成雲端帳號時，這台裝置原本（本機帳號或沒有帳號時）的資料不要變孤兒：
-     每次登入都檢查一次（重複執行不會有副作用），把它們改成這個帳號的，之後就會同步上去。 */
-  var lastLocal=""; try{ lastLocal=localStorage.getItem("tryonStatic.lastLocalUser.v1")||""; }catch(e){}
+async function adoptLocalIntoCloud(fromOwner){
+  /* 只用在「這個本機帳號要升級成雲端帳號」的情境（使用者已確認要搬），把 fromOwner 的資料改成目前帳號。
+     一般登入不再自動搬：同一台裝置會切換不同帳號，其他帳號的資料要留給它自己（2026-12-01 使用者指定）。
+     要收回舊資料時，到「設定」頁按「找回這台裝置的資料」。 */
+  if(!fromOwner) return 0;
   var n=0;
   for(var i=0;i<SYNC_STORES.length;i++){
     var rows=await idbAll(SYNC_STORES[i]);
     for(var j=0;j<rows.length;j++){
       var r=rows[j];
-      if(!r.owner || (lastLocal && r.owner===lastLocal)){
+      if(r.owner===fromOwner){
         r.owner=state.userId; r.updatedAt=Date.now();
         await idbPut(SYNC_STORES[i],r,{internal:true}); n++;
       }
     }
   }
   var all=rawModels(), changed=false;
-  all.forEach(function(m){ if(!m.owner || (lastLocal && m.owner===lastLocal)){ m.owner=state.userId; changed=true; n++; } });
+  all.forEach(function(m){ if(m.owner===fromOwner){ m.owner=state.userId; changed=true; n++; } });
   if(changed){ localStorage.setItem(LS_MODELS, JSON.stringify(all)); setModelsUpdatedAt(Date.now()); }
   return n;
 }
-async function startCloudSession(pw){
+async function startCloudSession(pw, adoptOwner){
   state.unlocked=true;
-  var moved=await adoptLocalIntoCloud();
+  /* 只有本機帳號升級成雲端時（adoptOwner 有值）才搬資料；一般登入不動別人的資料 */
+  var moved=adoptOwner?await adoptLocalIntoCloud(adoptOwner):0;
   await loadUserData();
   if(sessionKey){ var badK2=await loadKeysFromStorage(); if(badK2 && badK2.length) toast("有 "+badK2.length+" 組模型金鑰解不開（可能密碼重設過），請到「API模型」頁重新輸入。"); }
   await syncNow({silent:true});
@@ -5702,7 +5681,6 @@ async function startCloudSession(pw){
   renderAll(); refreshSyncStatus(); startAutoSync(); renderDataLine();
   toast("已登入並同步："+state.accountEmail+(moved?("（已把這台裝置原本的 "+moved+" 筆資料搬進雲端帳號）"):""));
   maybePromptCopy();
-  hintOrphanData();
   if(!moved && !state.models.length && !state.wardrobe.length){
     toast("雲端與這台裝置都還沒有資料。若你先前在別台裝置用過，請到那台用同一個帳號登入，按「設定」頁「立即同步」把資料傳上來。");
   }
