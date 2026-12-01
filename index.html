@@ -197,7 +197,12 @@ html.lock-pending body{overflow:hidden}
 .modal{position:fixed;inset:0;background:rgba(20,14,10,.55);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
 .modal .mbox{background:var(--surface);border-radius:14px;padding:20px;max-width:420px;width:100%;box-shadow:var(--shadow)}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.92rem;z-index:90;display:none;max-width:92vw;text-align:center}
+/* toast：手機放在底部 Tab 上方（Tab 約 58px＋安全區），電腦版 Tab 隱藏才回到 22px。
+   用 opacity 切換而不是 display:none，aria-live 區域才讀得到內容變化。 */
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(6px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.92rem;z-index:90;max-width:92vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(min-width:720px){ #toast{bottom:22px} }
+@media (prefers-reduced-motion: reduce){ #toast{transition:none} }
 .kv{font-size:.9rem;color:var(--ink2)}
 hr.sep{border:none;border-top:1px solid var(--line);margin:16px 0}
 
@@ -1290,7 +1295,7 @@ section.block > :first-child{margin-top:0}
   </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script>
 "use strict";
@@ -1359,7 +1364,15 @@ function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 var toastTimer=null;
-function toast(msg){ var t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.style.display="none";},3400); }
+function toast(msg){
+  var t=$("toast");
+  /* 同一句話連續出現時加一個看不到的零寬字元，讀屏才會再唸一次 */
+  if(t.textContent===msg) msg+="\u200B";
+  t.textContent=msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); },3400);
+}
 async function hashPw(pw){
   if(window.crypto && crypto.subtle && window.isSecureContext !== false){
     try{ var buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tryon-static::"+pw));
@@ -4643,7 +4656,7 @@ async function dedupePhotosByFp(){
     for(var i=1;i<list.length;i++) dupes.push(list[i].id);   /* 保留最新，其餘是重複 */
   }
   if(!dupes.length) return 0;
-  for(var j=0;j<dupes.length;j++) await trashItem("photos", dupes[j]);
+  for(var j=0;j<dupes.length;j++) await trashItem("photos", dupes[j], {quiet:true});
   toast("已把 "+dupes.length+" 張重複照片移進垃圾桶（「試穿紀錄」頁的垃圾桶可還原）。");
   return dupes.length;
 }
@@ -4715,7 +4728,7 @@ function trashSnapshot(rec){
   if(rec.dataUrl) d.hasImg=1;
   return d;
 }
-async function trashItem(kind,id){
+async function trashItem(kind,id,opts){
   var arr=stateArrayOf(kind); if(!arr) return;
   var idx=arr.findIndex(function(x){return x.id===id;});
   if(idx<0) return;
@@ -4729,6 +4742,11 @@ async function trashItem(kind,id){
   if(kind==="angleGroups" && state.activeAngleGroupId===id) state.activeAngleGroupId=null;
   /* 垃圾桶是「本機」概念，不推雲端：別台和雲端都保留原資料，可還原 */
   renderAll();
+  /* 一次刪多筆（例如清重複照片）時傳 {quiet:true}，由呼叫端自己給總結 */
+  if(!(opts&&opts.quiet)){
+    var nm=(rec.name||rec.items||rec.label||"").toString().trim().slice(0,12);
+    toast("已把"+(nm?"「"+nm+"」":trashKindLabel(kind))+"移到垃圾桶，可在「試穿紀錄」頁復原。");
+  }
 }
 async function restoreTrash(kind,id){
   var idx=state.trash.findIndex(function(x){return x.kind===kind && x.rec.id===id;});
