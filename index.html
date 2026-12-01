@@ -79,7 +79,7 @@ label.fl{display:block;font-size:.9rem;color:var(--ink2);margin:10px 0 4px}
 .tryon-preview .pv img{width:100%;aspect-ratio:3/4;object-fit:contain;display:block}
 .tryon-preview .pv .tag{position:absolute;left:0;top:0;background:var(--accent);color:var(--accent-ink);font-size:.72rem;padding:2px 7px;border-bottom-right-radius:8px}
 .tryon-preview .pv .cap{font-size:.78rem;padding:4px 6px;color:var(--ink2);word-break:break-all;line-height:1.3;min-height:2.9em;flex:1 1 auto}
-.tryon-preview .pv .rm{position:absolute;right:3px;top:3px;width:1.5rem;height:1.5rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--err);font-size:.8rem;line-height:1;padding:0;min-height:0}
+.tryon-preview .pv .rm{position:absolute;right:3px;top:3px;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--err);font-size:.95rem;line-height:1;padding:0;min-height:0}
 .card .modelinfo{display:none;font-size:.82rem;color:var(--ink2);margin-top:6px;padding:6px 8px;background:var(--surface2);border-radius:8px;word-break:break-all;line-height:1.45}
 .thumb{position:relative;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface2);aspect-ratio:3/4;cursor:pointer;padding:6px 12px}
 .thumb img{width:100%;height:100%;object-fit:contain;display:block}
@@ -327,9 +327,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(min-width:1024px){
   #page-fitting .recent{gap:10px;padding-bottom:8px}
   #page-fitting .rchip{width:226px;padding:8px}
-  #page-fitting .rchip img{width:100%;height:277px;object-fit:contain;background:var(--surface2);border-radius:10px;display:block}
+  #page-fitting .rchip img{width:100%;height:277px;object-fit:cover;background:var(--surface2);border-radius:10px;display:block}
   #page-fitting .rchip span{font-size:.82rem;max-width:100%}
 }
+/* ============ 2026-12-01 視覺收尾（健檢 5） ============ */
+/* 穿衣間還沒資料時：最近照片／衣服那排放一張虛線 CTA 大卡，補掉左欄一大片空白 */
+.rchip.cta{border-style:dashed;border-color:var(--accent);background:transparent}
+.rchip.cta .cta-plus{display:flex;align-items:center;justify-content:center;width:56px;height:72px;border-radius:8px;
+  color:var(--accent);font-size:1.9rem;line-height:1}
+.rchip.cta .cta-label{color:var(--accent)}
+@media(min-width:1024px){
+  #page-fitting .rchip.cta .cta-plus{width:100%;height:277px;border-radius:10px;font-size:3.2rem}
+}
+/* 試穿紀錄卡片：三顆小按鈕拉到 44px，實測 390px 仍是同一排（左右內距 6px） */
+.grid.results .card .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid.results .card .row .linklike{min-height:2.75rem;padding:6px 6px;text-align:center;justify-self:stretch}
+/* 字放大後日期不要在數字中間斷行（.card .meta 原本是 word-break:break-all） */
+.grid.results .card .meta{word-break:normal;overflow-wrap:break-word}
+.grid.results .card .whenline .wdate,.grid.results .card .whenline .wtime{white-space:nowrap}
 /* 人物底圖：寬螢幕左邊主圖、右邊照片庫 */
 .base-cols{display:block}
 @media(min-width:1024px){
@@ -936,7 +951,7 @@ section.block > :first-child{margin-top:0}
     </div>
     <div id="sceneBlock">
       <p class="kv" style="margin:10px 0 4px"><strong>場景</strong>（不需場景＝用人物照原本的背景；選了場景就把人物換到那個背景；上傳背景參考圖後以圖片為準）</p>
-      <div id="sceneChips" style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin" role="group" aria-label="場景"></div>
+      <div id="sceneChips" style="display:flex;gap:8px;flex-wrap:wrap;padding:2px 2px 6px" role="group" aria-label="場景"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center">
         <label class="btn small" for="bgRefFile">上傳背景參考圖</label>
         <input type="file" id="bgRefFile" accept="image/*" hidden />
@@ -2519,7 +2534,7 @@ function renderPhotos(){
     var b=document.createElement("button"); b.className="thumb"+(p.id===state.selectedPhotoId?" sel":"");
     b.style.width="100%";
     var img=document.createElement("img"); img.setAttribute("loading","lazy"); img.setAttribute("decoding","async"); img.src=p.dataUrl; img.alt="照片庫裡的全身照"; b.appendChild(img);
-    b.addEventListener("click", function(){ state.selectedPhotoId=p.id; state.activeAngleGroupId=null; renderPhotos(); renderTryonSummary(); renderAngleGroups(); });
+    b.addEventListener("click", function(){ state.selectedPhotoId=p.id; state.activeAngleGroupId=null; markRecentPick("base", p.id); renderPhotos(); renderTryonSummary(); renderAngleGroups(); });
     var del=document.createElement("button"); del.className="del"; del.textContent="✕"; del.title="刪除這張"; del.setAttribute("aria-label","刪除這張照片"); del.style.cssText="position:absolute;top:4px;right:4px;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--err);z-index:2";
     del.addEventListener("click", async function(){
       await trashItem("photos",p.id);
@@ -2555,7 +2570,7 @@ $("photoUpload").addEventListener("change", async function(){
       var d=await fileToDataUrl(files[i],1600);
       var rec={id:uid(), dataUrl:d, createdAt:Date.now(), fp:await dataUrlFingerprint(d)};
       rec.mvDetected=await detectMultiView(d); rec.mvChecked=true; rec.multiView=rec.mvDetected;
-      await idbPut("photos",rec); state.photos.push(rec); state.selectedPhotoId=rec.id; state.activeAngleGroupId=null;
+      await idbPut("photos",rec); state.photos.push(rec); state.selectedPhotoId=rec.id; state.activeAngleGroupId=null; markRecentPick("base", rec.id);
     }catch(e){ toast("有一張照片讀不到，已跳過。"); }
   }
   renderPhotos(); renderTryonSummary(); renderAngleGroups();
@@ -2586,7 +2601,7 @@ function renderPoseGrid(){
     b.style.width="100%"; b.title="點一下設為穿衣間的底圖";
     var im=document.createElement("img"); im.setAttribute("loading","lazy"); im.setAttribute("decoding","async"); im.src=p.dataUrl; im.alt="姿勢照"; b.appendChild(im);
     b.addEventListener("click", function(){
-      state.selectedPhotoId=p.id; state.activeAngleGroupId=null;
+      state.selectedPhotoId=p.id; state.activeAngleGroupId=null; markRecentPick("base", p.id);
       renderPoseGrid(); renderPhotos(); renderTryonSummary(); renderRecentBase();
     });
     var del=document.createElement("button"); del.className="del"; del.textContent="✕"; del.title="刪除這張姿勢照";
@@ -2612,7 +2627,7 @@ $("poseUpload").addEventListener("change", async function(){
       await idbPut("photos",rec); state.photos.push(rec); last=rec; added++;
     }catch(e){ }
   }
-  if(last){ state.selectedPhotoId=last.id; state.activeAngleGroupId=null; }
+  if(last){ state.selectedPhotoId=last.id; state.activeAngleGroupId=null; markRecentPick("base", last.id); }
   renderPoseGrid(); renderPhotos(); renderTryonSummary(); renderAngleGroups();
   if(added) toast("已加入 "+added+" 張姿勢照，已設為目前的底圖。");
   else toast("姿勢照讀不到，換一張試試。");
@@ -2630,7 +2645,7 @@ $("angleOwnFile").addEventListener("change", async function(){
       /* 使用者自己上傳的一定是多角度底圖：直接標記，試穿時四個角度都會換衣服 */
       rec.mvDetected=true; rec.mvChecked=true; rec.multiView=true;
       await idbPut("photos",rec); state.photos.push(rec);
-      state.selectedPhotoId=rec.id; state.activeAngleGroupId=null;
+      state.selectedPhotoId=rec.id; state.activeAngleGroupId=null; markRecentPick("base", rec.id);
       last=rec; added++;
     }catch(e){ }
   }
@@ -2869,7 +2884,7 @@ function renderWardrobe(){
       else{
         var n=Object.keys(state.selectedWardrobe).filter(function(k){return state.selectedWardrobe[k];}).length;
         if(n>=3){ toast("一次最多選 3 件一起試穿。"); return; }
-        state.selectedWardrobe[w.id]=true;
+        state.selectedWardrobe[w.id]=true; markRecentPick("wardrobe", w.id);
       }
       renderWardrobe(); renderTryonSummary();
     });
@@ -3388,21 +3403,42 @@ $("tryonRefSel").addEventListener("change", function(){
 });
 
 /* ============ 場景與背景參考圖 ============ */
+/* 場景：每個場景除了主要描述，還有幾種光線／時間／天氣變化，生成時隨機挑一種，
+   同一個場景不會每次都長一樣（2026-12-01 使用者指定） */
 var SCENES=[
-  { k:"beach", label:"海邊", text:"sunny beach with ocean" },
-  { k:"sunset", label:"夕陽", text:"golden sunset sky" },
-  { k:"forest", label:"森林", text:"lush green forest" },
-  { k:"mountain", label:"山上", text:"mountain landscape" },
-  { k:"park", label:"公園", text:"green city park" },
-  { k:"city", label:"城市街道", text:"city street" },
-  { k:"indoor", label:"室內", text:"cozy indoor room" },
-  { k:"snow", label:"雪地", text:"snowy landscape" },
-  { k:"night", label:"夜景", text:"city at night with lights" }
+  { k:"beach", label:"海邊", text:"sunny beach with ocean",
+    variants:["at golden hour with warm light","under a clear midday sky","with soft overcast light","on a breezy afternoon with small waves"] },
+  { k:"sunset", label:"夕陽", text:"outdoors at sunset",
+    variants:["just before the sun sinks below the horizon","with pink and orange clouds","with the sun low and warm rim light","with a soft purple afterglow"] },
+  { k:"forest", label:"森林", text:"lush green forest",
+    variants:["with sunlight filtering through the trees","on a misty morning","with ferns and deep green tones","on a shaded woodland trail"] },
+  { k:"mountain", label:"山上", text:"mountain landscape",
+    variants:["with distant peaks and clear air","in soft morning haze","with dramatic clouds above the ridge","on a sunny viewpoint"] },
+  { k:"park", label:"公園", text:"green city park",
+    variants:["with a tree-lined path","in early morning light","on a sunny lawn","with people softly blurred in the background"] },
+  { k:"city", label:"城市街道", text:"city street",
+    variants:["on a quiet street with shopfronts","near a crosswalk with blurred traffic","with modern glass buildings","in soft evening light"] },
+  { k:"indoor", label:"室內", text:"cozy indoor room",
+    variants:["with warm lamps on","in a minimal white room","with dark wood furniture","near a window with daylight"] },
+  { k:"window", label:"落地窗", text:"bright room with a large floor-to-ceiling window and plenty of natural daylight",
+    variants:["with sheer curtains and sunbeams on the floor","at mid-morning with a city view outside","in warm afternoon light","with a clean minimal interior"] },
+  { k:"mirror", label:"穿衣鏡", text:"standing in front of a full-length mirror in a bright, well-lit room, mirror reflection visible",
+    variants:["in a bright bedroom","in a tidy dressing room","with warm daylight from a window","against a clean minimal wall"] },
+  { k:"snow", label:"雪地", text:"snowy landscape",
+    variants:["under soft falling snow","with bright clear winter light","at blue hour","with distant pine trees"] },
+  { k:"night", label:"夜景", text:"city at night with lights",
+    variants:["with colourful bokeh lights","on a neon-lit street","with light rain reflections on the ground","under a clear night sky"] }
 ];
 var sceneChoice="", bgRefDataUrl="";
 function sceneMeta(){ return SCENES.filter(function(x){ return x.k===sceneChoice; })[0]||null; }
 function sceneText(){ var s=sceneMeta(); return s?s.text:""; }
 function sceneLabel(){ if(sceneChoice==="photo") return "不需場景"; var s=sceneMeta(); return s?s.label:""; }
+/* 每次生成隨機挑一種變化；沒有變化資料就回空字串 */
+function sceneVariantText(){
+  var s=sceneMeta();
+  if(!s || !s.variants || !s.variants.length) return "";
+  return s.variants[Math.floor(Math.random()*s.variants.length)];
+}
 function renderSceneChips(){
   var box=$("sceneChips"); if(!box) return;
   box.innerHTML="";
@@ -3612,9 +3648,9 @@ function renderResults(){
     if(wSp>0){ wTime=wDate.slice(wSp+1); wDate=wDate.slice(0,wSp); }
     var thumbLabel="看大圖"+(wDate?"："+wDate:"")+(nameLine?"・"+nameLine:"");
     card.innerHTML="<button type='button' class='ph' aria-label='"+esc(thumbLabel)+"'><img alt='' loading='lazy' decoding='async'/></button><div class='bd'>"+
-      "<div class='meta whenline' style='font-size:.78rem'><span class='wdate'>"+esc(wDate)+"</span><span class='wtime'>"+esc(wTime)+"</span></div>"+
-      (brandLine?"<div class='meta brandline' style='font-size:.78rem'>"+esc(brandLine)+"</div>":"")+
-      "<div class='meta nameline' style='font-size:.78rem'>"+esc(nameLine)+"</div>"+
+      "<div class='meta whenline'><span class='wdate'>"+esc(wDate)+"</span><span class='wtime'>"+esc(wTime)+"</span></div>"+
+      (brandLine?"<div class='meta brandline'>"+esc(brandLine)+"</div>":"")+
+      "<div class='meta nameline'>"+esc(nameLine)+"</div>"+
       "<div class='row'><button class='linklike' data-a='save'>儲存</button><button class='linklike' data-a='del' style='color:var(--err)'>刪除</button><button class='linklike' data-a='model'>模型</button></div>"+
       "<div class='modelinfo'></div></div>";
     var thumb=card.querySelector("img"); thumb.src=r.dataUrl;
@@ -3648,6 +3684,9 @@ async function runTryon(){
   var items=state.wardrobe.filter(function(w){return state.selectedWardrobe[w.id];});
   if(!base){ toast("先選一張底圖（照片庫或多角度底圖）。"); return; }
   if(!items.length){ toast("先在衣櫃選 1–3 件衣服。"); return; }
+  /* 這次真正用到的照片與衣服都記進「最近選過」，下次開穿衣間才帶得出來 */
+  if(state.selectedPhotoId) markRecentPick("base", state.selectedPhotoId);
+  items.forEach(function(w){ markRecentPick("wardrobe", w.id); });
   if(!(await ensureRefChoice())) return;
   var ref=resolveRefPhoto(base);
   var images=[base.dataUrl];
@@ -3656,6 +3695,8 @@ async function runTryon(){
   if(bgRefDataUrl && !mvBase) images.push(bgRefDataUrl);   /* 最後一張＝背景參考圖（4 視角底圖不用） */
   var mvBase=isMvBase(base);
   var extra=mvBase?"":($("tryonExtra")&&$("tryonExtra").value||"").trim();
+  /* 同一個場景每次挑一種光線／時間／天氣變化，避免每張生成都一模一樣 */
+  var sceneVar=(sceneChoice && sceneChoice!=="photo")?sceneVariantText():"";
   /* 衣櫃照片都是「MODEL 穿著衣服」的參考照，所以指令要的是：把 MODEL 身上整套的
      上衣與下身都換到底圖那個人身上（不是只換一件單品）。
      有補圖參考照時（第二張），只拿它補底圖缺的手腳／下半身與比例，不抄它的衣服與背景。 */
@@ -3680,7 +3721,7 @@ async function runTryon(){
   }else if(bgRefDataUrl){
     bgClause="The last image is a BACKGROUND reference only: place the person into that scene so they look naturally photographed there. Match the background's light direction, colour temperature, brightness and shadows; add a soft contact shadow under the feet and blend the edges of the person into the background so they never look pasted on. Keep the person's own face and clothes unchanged; never copy any people, logos, text or clothes from the background image. ";
   }else if(sceneChoice && sceneChoice!=="photo"){
-    bgClause="Replace the background with a realistic "+sceneText()+" scene; match the person's light direction, colour temperature, brightness and shadows to the new background, add a soft contact shadow under the feet and blend the edges so the person looks naturally photographed there and never pasted on. ";
+    bgClause="Replace the background with a realistic "+sceneText()+" scene"+(sceneVar?", "+sceneVar:"")+"; match the person's light direction, colour temperature, brightness and shadows to the new background, add a soft contact shadow under the feet and blend the edges so the person looks naturally photographed there and never pasted on. ";
   }else if(sceneChoice==="photo"){
     bgClause="Keep the original background from the person's own photo — do not replace, redraw or blur the background behind the person. ";
   }else{
@@ -3702,7 +3743,7 @@ async function runTryon(){
     var finalUrl=out.indexOf("data:")===0?out:await imageUrlToDataUrl(out,1600).catch(function(){return out;});
     var rec={ id:uid(), dataUrl:finalUrl, items:items.map(function(w){return w.name;}).join("、"), when:new Date().toLocaleString("zh-TW"), createdAt:Date.now(),
       itemsInfo:items.map(function(w){ return { brand:(w.brand||"").trim(), name:w.name||"", price:(w.price||"").trim(), url:(w.url||"").trim() }; }),
-      scene:mvBase?"":sceneChoice, sceneLabel:mvBase?"":sceneLabel(), bgUsed:!!bgRefDataUrl&&!mvBase, poseBase:!!base.pose,
+      scene:mvBase?"":sceneChoice, sceneDetail:mvBase?"":sceneVar, sceneLabel:mvBase?"":sceneLabel(), bgUsed:!!bgRefDataUrl&&!mvBase, poseBase:!!base.pose,
       vendor:vendorLabel(m), modelName:m.modelName, modelId:m.modelId, extra:extra };
     await idbPut("results",rec); state.results.unshift(rec);
     $("tryonProg").style.width="100%";
@@ -5029,12 +5070,33 @@ function bindNav(){
   if($("tryonModelLink")) $("tryonModelLink").addEventListener("click", function(){ switchPage("models"); });
 }
 
-/* 最近衣服快捷：穿衣間「選衣服」區，點一下就選/取消 */
+/* 最近選過的照片／衣服（2026-12-01 使用者指定：只列「有選過的」歷史，沒選過的不帶進來）。
+   依帳號存在本機，最多記 12 筆；被刪掉的項目渲染時自動略過。 */
+function recentScopeKey(){ return "tryonStatic.recent.v1."+(state.userId||"guest"); }
+function loadRecentPicks(){ try{ return JSON.parse(localStorage.getItem(recentScopeKey())||"{}")||{}; }catch(e){ return {}; } }
+function saveRecentPicks(o){ try{ localStorage.setItem(recentScopeKey(), JSON.stringify(o)); }catch(e){} }
+function markRecentPick(kind, id){
+  if(!id) return;
+  var o=loadRecentPicks(), arr=(o[kind]||[]).filter(function(x){ return x!==id; });
+  arr.unshift(id); o[kind]=arr.slice(0,12); saveRecentPicks(o);
+}
+function recentPickIds(kind){ return loadRecentPicks()[kind]||[]; }
+function renderEmptyCta(box, label, aria, go){
+  box.innerHTML="";
+  var b=document.createElement("button"); b.type="button"; b.className="rchip cta";
+  b.setAttribute("aria-label", aria);
+  b.innerHTML="<span class='cta-plus' aria-hidden='true'>＋</span><span class='cta-label'>"+esc(label)+"</span>";
+  b.addEventListener("click", go);
+  box.appendChild(b);
+}
 function renderRecent(){
   var rw=$("recentWardrobe");
   if(!rw) return;
   rw.innerHTML="";
-  state.wardrobe.slice(0,8).forEach(function(w){
+  var picks=recentPickIds("wardrobe").map(function(id){
+    return state.wardrobe.find(function(w){ return w.id===id; });
+  }).filter(Boolean).slice(0,10);
+  picks.forEach(function(w){
     var on=!!state.selectedWardrobe[w.id];
     var b=document.createElement("button"); b.type="button";
     b.className="rchip"+(on?" on":"");
@@ -5045,33 +5107,57 @@ function renderRecent(){
       else{
         var n=Object.keys(state.selectedWardrobe).filter(function(k){return state.selectedWardrobe[k];}).length;
         if(n>=3){ toast("一次最多選 3 件一起試穿。"); return; }
-        state.selectedWardrobe[w.id]=true;
+        state.selectedWardrobe[w.id]=true; markRecentPick("wardrobe", w.id);
       }
       renderRecent(); renderWardrobe(); renderTryonSummary();
     });
     rw.appendChild(b);
   });
-  if(!state.wardrobe.length){ rw.innerHTML="<span class='kv'>還沒有衣服，先到「我的衣櫥」新增。</span>"; }
+  if(!picks.length){
+    var any=state.wardrobe.length>0;
+    renderEmptyCta(rw, any?"挑選衣服":"新增衣服",
+      any?"挑選要試穿的衣服：前往我的衣櫥":"新增第一件衣服：前往我的衣櫥並選擇照片",
+      function(){
+        switchPage("wardrobe");
+        if(!any){ var inp=$("wFile"); if(inp){ try{ inp.click(); }catch(e){} } }
+      });
+  }
 }
-/* 最近底圖快捷：穿衣間「選底圖」區，點一下就換底圖 */
+/* 最近底圖快捷：穿衣間「選底圖」區，只列「有選過」的照片，點一下就換底圖 */
 function renderRecentBase(){
   var rb=$("recentBase");
   if(!rb) return;
   rb.innerHTML="";
-  state.photos.slice(0,10).forEach(function(p){
+  var picks=recentPickIds("base").map(function(id){
+    return state.photos.find(function(p){ return p.id===id; });
+  }).filter(Boolean).slice(0,10);
+  picks.forEach(function(p){
     var on=p.id===state.selectedPhotoId;
     var b=document.createElement("button"); b.type="button";
     b.className="rchip"+(on?" on":"");
     b.title=p.pose?"姿勢照":(p.multiView?"4 視角底圖":(p.label||"我的照片"));
-    b.innerHTML="<img alt='' loading='lazy' decoding='async'/><span>"+(p.pose?"姿勢照":(p.multiView?"4 視角":"底圖"))+"</span>";
+    var tag=p.pose?"姿勢照":(p.multiView?"4 視角":"底圖");
+    var d=p.createdAt?new Date(p.createdAt):null;
+    var md=d?((d.getMonth()+1)+"/"+d.getDate()):"";
+    b.innerHTML="<img alt='' loading='lazy' decoding='async'/><span>"+esc(tag+(md?" "+md:""))+"</span>";
     b.querySelector("img").src=p.dataUrl;
     b.addEventListener("click", function(){
-      state.selectedPhotoId=p.id; state.activeAngleGroupId=null;
+      state.selectedPhotoId=p.id; state.activeAngleGroupId=null; markRecentPick("base", p.id);
       renderPhotos(); renderTryonSummary(); renderAngleGroups(); renderRecentBase();
     });
     rb.appendChild(b);
   });
-  if(!state.photos.length){ rb.innerHTML="<span class='kv'>還沒有底圖，先到「我的照片」上傳一張全身照。</span>"; }
+  if(!picks.length){
+    var any=state.photos.length>0;
+    renderEmptyCta(rb, any?"挑選底圖":"上傳底圖",
+      any?"挑選要用的底圖：前往我的照片頁":"上傳第一張底圖：前往我的照片頁並選擇照片",
+      function(){
+        switchPage("base");
+        if(any){ setBaseSub("library"); return; }
+        setBaseSub("photos");
+        var inp=$("photoUpload"); if(inp){ try{ inp.click(); }catch(e){} }
+      });
+  }
 }
 /* 穿衣間開關下方的目前對應 */
 function renderQualityHint(){
