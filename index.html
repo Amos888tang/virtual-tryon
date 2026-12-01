@@ -51,7 +51,7 @@ section.block{background:var(--surface);border:1px solid var(--line);border-radi
 .btn.danger{color:var(--err)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.small{padding:4px 10px;font-size:.86rem;min-height:2.5rem}
-input[type=text],input[type=password],input[type=url],select,textarea{width:100%;border:1px solid var(--line-input);border-radius:9px;background:var(--surface);color:var(--ink);padding:8px 10px;font-size:1rem;font-family:inherit}
+input[type=text],input[type=password],input[type=url],input[type=search],select,textarea{width:100%;border:1px solid var(--line-input);border-radius:9px;background:var(--surface);color:var(--ink);padding:8px 10px;font-size:1rem;font-family:inherit}
 textarea{resize:vertical}
 label.fl{display:block;font-size:.9rem;color:var(--ink2);margin:10px 0 4px}
 .grid{display:grid;gap:14px}
@@ -287,7 +287,7 @@ body{padding-bottom:70px}
 .sec-head .hint{font-size:.82rem;line-height:1.5;max-width:96ch}
 .btn{border-radius:11px}
 .btn.small{border-radius:9px;min-height:2.5rem}
-input[type=text],input[type=password],input[type=url],input[type=email],select,textarea{border-radius:10px}
+input[type=text],input[type=password],input[type=url],input[type=email],input[type=search],select,textarea{border-radius:10px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* iOS 分段控制項 */
 .seg{display:flex;background:var(--surface2);border-radius:11px;padding:3px;gap:3px;margin:12px 0 4px}
@@ -402,7 +402,7 @@ section.block{background:transparent;border:0;border-top:1px solid var(--line);b
 ::selection{background:var(--accent-soft);color:var(--ink)}
 
 /* 表單 */
-input[type=text],input[type=password],input[type=url],input[type=email],select,textarea{border-radius:3px;background:var(--surface);border-color:var(--line-input)}
+input[type=text],input[type=password],input[type=url],input[type=email],input[type=search],select,textarea{border-radius:3px;background:var(--surface);border-color:var(--line-input)}
 input:focus:not(:focus-visible),select:focus:not(:focus-visible),textarea:focus:not(:focus-visible){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);outline:none}
 
 /* 分段控制項 */
@@ -463,6 +463,8 @@ section.block > :first-child{margin-top:0}
 /* a11y 2026-11-28：衣櫥照片由 div 改為 <button>，歸零按鈕預設樣式並補鍵盤焦點 */
 .wcard button.ph{width:100%;margin:0;border:0;border-radius:0;font:inherit;color:inherit;text-align:inherit;background:var(--surface2);-webkit-appearance:none;appearance:none}
 .wfilter{display:flex;flex-direction:column;gap:6px;margin:10px 0 6px}
+.wfilter input[type=search]{padding:10px 14px;border-radius:999px}
+@media(min-width:720px){ .wfilter input[type=search]{max-width:520px} }
 .wfilter .wf-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .wf-chip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:2.5rem;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:.92rem;font-weight:500;cursor:pointer;white-space:nowrap}
 .wf-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -514,7 +516,7 @@ section.block > :first-child{margin-top:0}
 @media (min-width:720px){
   /* 2026-11-28 第二輪：使用者回「字再大一點」，整體再上一階（約 17.6px 起） */
   body{font-size:1.1rem}
-  input[type=text],input[type=password],input[type=url],input[type=email],select,textarea{font-size:1.1rem}
+  input[type=text],input[type=password],input[type=url],input[type=email],input[type=search],select,textarea{font-size:1.1rem}
 
   /* 頁首副標、區塊說明、提示文字 */
   .page-head .psub{font-size:1.15rem}
@@ -885,6 +887,7 @@ section.block > :first-child{margin-top:0}
     <hr class="sep" />
     <p class="kv">已選來試穿：<span id="wSelCount">0</span> / 3 件</p>
     <div class="wfilter" id="wFilter">
+      <input type="search" id="wSearch" placeholder="搜尋衣服名稱、品牌或備註" aria-label="搜尋衣櫃" autocomplete="off" />
       <div class="wf-row" id="wFilterCat" role="group" aria-label="按分類篩選"></div>
       <div class="wf-row" id="wFilterBrand" role="group" aria-label="按品牌篩選"></div>
     </div>
@@ -953,6 +956,12 @@ section.block > :first-child{margin-top:0}
     <div id="historyBlock">
       <hr class="sep" />
       <h3 style="margin:0 0 8px;font-family:'Noto Serif TC',serif">試穿紀錄</h3>
+      <div class="wfilter" id="rFilter">
+        <input type="search" id="rSearch" placeholder="搜尋衣服、品牌、模型或場景" aria-label="搜尋試穿紀錄" autocomplete="off" />
+        <div class="wf-row" id="rSort" role="group" aria-label="紀錄排序"></div>
+        <div class="wf-row" id="rBrand" role="group" aria-label="按品牌篩選紀錄"></div>
+        <p class="kv" id="rCount" style="margin:2px 0 4px"></p>
+      </div>
       <div class="grid results" id="resultGrid"></div>
       <div class="empty" id="resultEmpty">還沒有成品，選好底圖和衣服後按「開始試穿」。</div>
     </div>
@@ -1440,6 +1449,21 @@ async function encryptAllKeys(){
   return n;
 }
 
+/* 畫到 canvas 後先取樣看有沒有透明像素：有就存 PNG（否則透明的地方會被 JPEG 填黑），沒有才壓 JPEG */
+function canvasHasAlpha(c){
+  try{
+    var s=document.createElement("canvas"); s.width=48; s.height=48;
+    var x=s.getContext("2d"); if(!x) return false;
+    x.clearRect(0,0,48,48); x.drawImage(c,0,0,48,48);
+    var data=x.getImageData(0,0,48,48).data;
+    for(var i=3;i<data.length;i+=4){ if(data[i]<250) return true; }
+  }catch(e){}
+  return false;
+}
+function canvasToDataUrl(c, quality){
+  try{ if(canvasHasAlpha(c)) return c.toDataURL("image/png"); }catch(e){}
+  return c.toDataURL("image/jpeg", quality||0.88);
+}
 function fileToDataUrl(file, maxDim){
   return new Promise(function(res,rej){
     var url=URL.createObjectURL(file); var img=new Image();
@@ -1448,7 +1472,7 @@ function fileToDataUrl(file, maxDim){
       var cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
       var c=document.createElement("canvas"); c.width=cw; c.height=ch;
       c.getContext("2d").drawImage(img,0,0,cw,ch); URL.revokeObjectURL(url);
-      res(c.toDataURL("image/jpeg",0.88));
+      res(canvasToDataUrl(c,0.88));
     };
     img.onerror=function(){ URL.revokeObjectURL(url); rej(new Error("讀不到這張圖片")); };
     img.src=url;
@@ -1462,7 +1486,7 @@ function resizeDataUrl(dataUrl, maxDim){
       if(Math.max(w,h)<=maxDim){ res(dataUrl); return; }
       var scale=maxDim/Math.max(w,h), cw=Math.round(w*scale), ch=Math.round(h*scale);
       var c=document.createElement("canvas"); c.width=cw; c.height=ch;
-      c.getContext("2d").drawImage(img,0,0,cw,ch); res(c.toDataURL("image/jpeg",0.88));
+      c.getContext("2d").drawImage(img,0,0,cw,ch); res(canvasToDataUrl(c,0.88));
     };
     img.onerror=function(){ res(dataUrl); };
     img.src=dataUrl;
@@ -1517,7 +1541,8 @@ var state={
   selectedPhotoId:null, selectedWardrobe:{}, activeAngleGroupId:null,
   models:[], activeModelId:null, unlocked:false, userId:null, accountEmail:"",
   trash:[],
-  wFilter:{cat:"all", brand:"all"},
+  wFilter:{cat:"all", brand:"all", q:""},
+  rFilter:{q:"", brand:"all", sort:"new"},
   lastTryonFail:null
 };
 function rawModels(){ try{ return JSON.parse(localStorage.getItem(LS_MODELS)||"[]"); }catch(e){ return []; } }
@@ -2493,7 +2518,7 @@ function renderPhotos(){
     var wrap=document.createElement("div"); wrap.style.position="relative";
     var b=document.createElement("button"); b.className="thumb"+(p.id===state.selectedPhotoId?" sel":"");
     b.style.width="100%";
-    var img=document.createElement("img"); img.src=p.dataUrl; img.alt="照片庫裡的全身照"; b.appendChild(img);
+    var img=document.createElement("img"); img.setAttribute("loading","lazy"); img.setAttribute("decoding","async"); img.src=p.dataUrl; img.alt="照片庫裡的全身照"; b.appendChild(img);
     b.addEventListener("click", function(){ state.selectedPhotoId=p.id; state.activeAngleGroupId=null; renderPhotos(); renderTryonSummary(); renderAngleGroups(); });
     var del=document.createElement("button"); del.className="del"; del.textContent="✕"; del.title="刪除這張"; del.setAttribute("aria-label","刪除這張照片"); del.style.cssText="position:absolute;top:4px;right:4px;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--err);z-index:2";
     del.addEventListener("click", async function(){
@@ -2559,7 +2584,7 @@ function renderPoseGrid(){
     var wrap=document.createElement("div"); wrap.style.position="relative";
     var b=document.createElement("button"); b.className="thumb"+(p.id===state.selectedPhotoId?" sel":"");
     b.style.width="100%"; b.title="點一下設為穿衣間的底圖";
-    var im=document.createElement("img"); im.src=p.dataUrl; im.alt="姿勢照"; b.appendChild(im);
+    var im=document.createElement("img"); im.setAttribute("loading","lazy"); im.setAttribute("decoding","async"); im.src=p.dataUrl; im.alt="姿勢照"; b.appendChild(im);
     b.addEventListener("click", function(){
       state.selectedPhotoId=p.id; state.activeAngleGroupId=null;
       renderPoseGrid(); renderPhotos(); renderTryonSummary(); renderRecentBase();
@@ -2651,16 +2676,26 @@ $("wFile").addEventListener("change", async function(){
   var f=this.files&&this.files[0]; this.value=""; if(!f) return;
   showWardrobeAddForm(await fileToDataUrl(f,1400), "");
 });
-async function imageUrlToDataUrl(url){
+/* 抓回來的圖一律先縮到 maxDim（預設 1400），原圖不進 IndexedDB。
+   SVG 之類的向量圖不縮，交給呼叫端直接用。 */
+async function imageUrlToDataUrl(url, maxDim){
+  var limit=maxDim||1400;
   try{
     var r=await fetch(url); if(!r.ok) throw new Error("http "+r.status);
     var b=await r.blob(); if(b.type.indexOf("image")!==0) throw new Error("not image");
-    return await blobToDataUrl(b);
+    var raw=await blobToDataUrl(b);
+    if(!/^data:image\/(png|jpe?g|webp|gif|avif)/i.test(raw)) return raw;
+    return await resizeDataUrl(raw, limit);
   }catch(e){
     return await new Promise(function(res,rej){
       var img=new Image(); img.crossOrigin="anonymous";
       img.onload=function(){
-        try{ var c=document.createElement("canvas"); c.width=img.naturalWidth; c.height=img.naturalHeight; c.getContext("2d").drawImage(img,0,0); res(c.toDataURL("image/jpeg",0.88)); }
+        try{
+          var w=img.naturalWidth,h=img.naturalHeight, scale=Math.min(1,limit/Math.max(w,h));
+          var cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+          var c=document.createElement("canvas"); c.width=cw; c.height=ch;
+          c.getContext("2d").drawImage(img,0,0,cw,ch); res(canvasToDataUrl(c,0.88));
+        }
         catch(err){ rej(err); }
       };
       img.onerror=function(){ rej(new Error("load fail")); };
@@ -2714,10 +2749,25 @@ function wardrobeBrands(){
   return Object.keys(m).sort(function(a,b){ return (m[b]-m[a])||a.localeCompare(b,"zh-Hant"); });
 }
 function wardrobeFiltered(){
+  var q=(state.wFilter.q||"").trim().toLowerCase();
   return state.wardrobe.filter(function(w){
     if(state.wFilter.cat!=="all" && (w.category||"")!==state.wFilter.cat) return false;
     if(state.wFilter.brand!=="all" && (w.brand||"").trim()!==state.wFilter.brand) return false;
+    if(q){
+      var hay=[w.name, w.brand, w.category, w.note, w.price].join(" ").toLowerCase();
+      if(hay.indexOf(q)<0) return false;
+    }
     return true;
+  });
+}
+/* 搜尋框：打字時延遲一點再重畫，避免每敲一個字就重建整個衣櫃 */
+var wSearchTimer=null;
+function bindWardrobeSearch(){
+  var inp=$("wSearch"); if(!inp) return;
+  inp.addEventListener("input", function(){
+    var v=inp.value;
+    clearTimeout(wSearchTimer);
+    wSearchTimer=setTimeout(function(){ state.wFilter.q=v; renderWardrobe(); },180);
   });
 }
 function setWardrobeFilter(kind, value){
@@ -2731,7 +2781,7 @@ function renderWardrobeFilter(){
   /* 分類被改掉、品牌被改名的話，把失效的篩選收回「全部」，不然會一片空白 */
   if(state.wFilter.cat!=="all" && cats.indexOf(state.wFilter.cat)<0) state.wFilter.cat="all";
   if(state.wFilter.brand!=="all" && brands.indexOf(state.wFilter.brand)<0) state.wFilter.brand="all";
-  var sig=JSON.stringify([cats,brands,state.wFilter]);
+  var sig=JSON.stringify([cats,brands,state.wFilter.cat,state.wFilter.brand]);
   if(sig===wFilterSig) return;
   var active=document.activeElement, focusKey=null;
   if(active && active.classList && active.classList.contains("wf-chip")) focusKey=active.getAttribute("data-f");
@@ -2796,14 +2846,14 @@ function renderWardrobe(){
   var g=$("wardrobeGrid"); g.innerHTML="";
   var list=wardrobeFiltered();
   $("wardrobeEmpty").style.display=list.length?"none":"block";
-  $("wardrobeEmpty").textContent=list.length?"":(state.wardrobe.length?"這個篩選沒有衣服，點「全部」看全部。":"衣櫃還是空的，用上面上傳照片或貼連結新增第一件。");
+  $("wardrobeEmpty").textContent=list.length?"":(state.wardrobe.length?"沒有符合的項目，換個關鍵字或點「全部」看全部。":"衣櫃還是空的，用上面上傳照片或貼連結新增第一件。");
   var selCount=Object.keys(state.selectedWardrobe).filter(function(k){return state.selectedWardrobe[k];}).length;
   $("wSelCount").textContent=selCount;
   list.forEach(function(w){
     var on=!!state.selectedWardrobe[w.id];
     var card=document.createElement("div"); card.className="card wcard"+(on?" wardrobe-sel":"");
     var noteUrl=(w.note||"").match(/https?:\/\/\S+/);
-    card.innerHTML="<button type='button' class='ph' data-wid='"+w.id+"' aria-pressed='"+on+"'><img alt='"+esc(w.name)+"的照片'/><span class='pickbadge' aria-hidden='true'>✓ 已選</span></button><div class='bd'>"+
+    card.innerHTML="<button type='button' class='ph' data-wid='"+w.id+"' aria-pressed='"+on+"'><img alt='"+esc(w.name)+"的照片' loading='lazy' decoding='async'/><span class='pickbadge' aria-hidden='true'>✓ 已選</span></button><div class='bd'>"+
       (w.brand?"<div class='brand'>"+esc(w.brand)+"</div>":"")+
       "<div class='nm'>"+esc(w.name)+"</div>"+
       "<div class='meta'>"+esc(w.category)+"</div>"+
@@ -3305,7 +3355,7 @@ function fillRefSelect(){
         b.type="button"; b.className="refpick"; b.setAttribute("data-ref",x.value);
         b.setAttribute("aria-pressed", refChoice===x.value?"true":"false");
         b.title=x.label+(refChoice===x.value?"（再點一次取消，改回自動）":"（點一下用這張補圖）");
-        b.innerHTML="<img alt=''/><span>"+esc(refShortLabel(x))+"</span>";
+        b.innerHTML="<img alt='' loading='lazy' decoding='async'/><span>"+esc(refShortLabel(x))+"</span>";
         b.querySelector("img").src=x.dataUrl;
         b.addEventListener("click", function(){
           refChoice=(refChoice===x.value)?"auto":x.value;
@@ -3466,10 +3516,90 @@ function renderTryonPreview(base, items){
   }
   $("tryonBtn").disabled=!(base && items.length);
 }
+/* 試穿紀錄的搜尋／排序／品牌篩選（2026-12-01，健檢 4）。
+   檢視器切換也走同一份清單，左右鍵翻的就是畫面上看到的那些。 */
+function resultsBrands(){
+  var m={};
+  state.results.forEach(function(r){
+    var seen={};
+    (r.itemsInfo||[]).forEach(function(it){
+      var b=(it.brand||"").trim();
+      if(b && !seen[b]){ seen[b]=1; m[b]=(m[b]||0)+1; }
+    });
+  });
+  return Object.keys(m).sort(function(a,b){ return (m[b]-m[a])||a.localeCompare(b,"zh-Hant"); });
+}
+function resultsView(){
+  var f=state.rFilter, q=(f.q||"").trim().toLowerCase();
+  var list=state.results.filter(function(r){
+    if(f.brand!=="all" && !(r.itemsInfo||[]).some(function(it){ return (it.brand||"").trim()===f.brand; })) return false;
+    if(q){
+      var hay=[r.items, r.when, r.vendor, r.modelName, r.modelId, r.sceneLabel].concat(
+        (r.itemsInfo||[]).map(function(it){ return (it.brand||"")+" "+(it.name||""); })).join(" ").toLowerCase();
+      if(hay.indexOf(q)<0) return false;
+    }
+    return true;
+  });
+  var newest=(f.sort!=="old");
+  list.sort(function(a,b){ var d=(a.createdAt||0)-(b.createdAt||0); return newest?-d:d; });
+  return list;
+}
+var rFilterSig="";
+function renderResultsFilter(brands){
+  if(state.rFilter.brand!=="all" && brands.indexOf(state.rFilter.brand)<0) state.rFilter.brand="all";
+  var sig=JSON.stringify([brands,state.rFilter.brand,state.rFilter.sort]);
+  if(sig!==rFilterSig){
+    var active=document.activeElement, focusKey=null;
+    if(active && active.classList && active.classList.contains("wf-chip")) focusKey=active.getAttribute("data-f");
+    function chips(box, items, kind, current){
+      if(!box) return;
+      box.innerHTML="";
+      items.forEach(function(it){
+        var b=document.createElement("button");
+        b.type="button"; b.className="wf-chip"; b.setAttribute("data-f", kind+":"+it.v);
+        b.setAttribute("aria-pressed", current===it.v?"true":"false");
+        b.textContent=it.label;
+        b.addEventListener("click", function(){
+          state.rFilter[kind]=it.v; rFilterSig=""; renderResults();
+        });
+        box.appendChild(b);
+      });
+    }
+    chips($("rSort"), [{v:"new",label:"最新在前"},{v:"old",label:"最舊在前"}], "sort", state.rFilter.sort);
+    var brandItems=[{v:"all",label:"全部品牌"}].concat(brands.map(function(b){ return {v:b,label:b}; }));
+    chips($("rBrand"), brandItems, "brand", state.rFilter.brand);
+    if($("rBrand")) $("rBrand").style.display=brands.length?"":"none";
+    if(focusKey){
+      var all=document.querySelectorAll("#rFilter .wf-chip");
+      for(var i=0;i<all.length;i++){ if(all[i].getAttribute("data-f")===focusKey){ all[i].focus(); break; } }
+    }
+    rFilterSig=sig;
+  }
+  var c=$("rCount"), shown=resultsView().length;
+  if(c) c.textContent=state.results.length
+    ? (shown===state.results.length?("共 "+shown+" 張"):("顯示 "+shown+"／"+state.results.length+" 張"))
+    : "";
+}
+/* 搜尋框：跟衣櫥一樣延遲 180ms 再重畫 */
+var rSearchTimer=null;
+function bindResultsSearch(){
+  var inp=$("rSearch"); if(!inp) return;
+  inp.addEventListener("input", function(){
+    var v=inp.value;
+    clearTimeout(rSearchTimer);
+    rSearchTimer=setTimeout(function(){ state.rFilter.q=v; renderResults(); },180);
+  });
+}
 function renderResults(){
   var g=$("resultGrid"); g.innerHTML="";
-  $("resultEmpty").style.display=state.results.length?"none":"block";
-  state.results.forEach(function(r, ri){
+  /* 先整理篩選（失效的品牌會被收回「全部」），再算要畫哪幾張 */
+  renderResultsFilter(resultsBrands());
+  var list=resultsView();
+  $("resultEmpty").style.display=list.length?"none":"block";
+  $("resultEmpty").textContent=state.results.length
+    ? "沒有符合條件的紀錄，換個關鍵字或點「全部品牌」。"
+    : "還沒有成品，選好底圖和衣服後按「開始試穿」。";
+  list.forEach(function(r){
     var card=document.createElement("div"); card.className="card";
     var brandLine="", nameLine=r.items||"";
     if(r.itemsInfo && r.itemsInfo.length){
@@ -3481,7 +3611,7 @@ function renderResults(){
     var wDate=r.when||"", wTime="", wSp=wDate.indexOf(" ");
     if(wSp>0){ wTime=wDate.slice(wSp+1); wDate=wDate.slice(0,wSp); }
     var thumbLabel="看大圖"+(wDate?"："+wDate:"")+(nameLine?"・"+nameLine:"");
-    card.innerHTML="<button type='button' class='ph' aria-label='"+esc(thumbLabel)+"'><img alt=''/></button><div class='bd'>"+
+    card.innerHTML="<button type='button' class='ph' aria-label='"+esc(thumbLabel)+"'><img alt='' loading='lazy' decoding='async'/></button><div class='bd'>"+
       "<div class='meta whenline' style='font-size:.78rem'><span class='wdate'>"+esc(wDate)+"</span><span class='wtime'>"+esc(wTime)+"</span></div>"+
       (brandLine?"<div class='meta brandline' style='font-size:.78rem'>"+esc(brandLine)+"</div>":"")+
       "<div class='meta nameline' style='font-size:.78rem'>"+esc(nameLine)+"</div>"+
@@ -3490,7 +3620,7 @@ function renderResults(){
     var thumb=card.querySelector("img"); thumb.src=r.dataUrl;
     var thumbBtn=card.querySelector("button.ph");
     thumbBtn.title="點一下看大圖（可縮放，也能直接下載）";
-    thumbBtn.addEventListener("click", function(){ openResultViewer(ri); });
+    thumbBtn.addEventListener("click", function(){ openResultViewer(r.id); });
     var sv=card.querySelector("[data-a=save]");
     sv.addEventListener("click", function(){
       if(canShareFiles()) shareImageTo(r.dataUrl,"tryon-"+r.id+".jpg");
@@ -3569,7 +3699,7 @@ async function runTryon(){
     hudSet(22,"已送出，等待 "+vendorLabel(m)+" 回應",88);
     var out=await generateWithActiveModel(images,prompt);
     $("tryonProg").style.width="90%"; hudSet(93,"收到回應，整理圖片中");
-    var finalUrl=out.indexOf("data:")===0?out:await imageUrlToDataUrl(out).catch(function(){return out;});
+    var finalUrl=out.indexOf("data:")===0?out:await imageUrlToDataUrl(out,1600).catch(function(){return out;});
     var rec={ id:uid(), dataUrl:finalUrl, items:items.map(function(w){return w.name;}).join("、"), when:new Date().toLocaleString("zh-TW"), createdAt:Date.now(),
       itemsInfo:items.map(function(w){ return { brand:(w.brand||"").trim(), name:w.name||"", price:(w.price||"").trim(), url:(w.url||"").trim() }; }),
       scene:mvBase?"":sceneChoice, sceneLabel:mvBase?"":sceneLabel(), bgUsed:!!bgRefDataUrl&&!mvBase, poseBase:!!base.pose,
@@ -3725,7 +3855,7 @@ function renderAngleRefs(){
     if(p.pose) return;
     var on=angleRefIds.indexOf(p.id)>=0;
     var d=document.createElement("div"); d.className="card"+(on?" wardrobe-sel":"");
-    d.innerHTML="<div class='ph'><img alt=''/></div><div class='bd'><div class='nm'>"+esc(p.label||"人物照")+(on?"　<span class='badge on'>已選</span>":"")+"</div></div>";
+    d.innerHTML="<div class='ph'><img alt='' loading='lazy' decoding='async'/></div><div class='bd'><div class='nm'>"+esc(p.label||"人物照")+(on?"　<span class='badge on'>已選</span>":"")+"</div></div>";
     d.querySelector("img").src=p.dataUrl;
     d.style.cursor="pointer";
     d.addEventListener("click", function(){
@@ -3776,7 +3906,7 @@ function renderAngleGroups(){
       var src=(g.images&&g.images[i])||null;
       var cell=document.createElement("div"); cell.className="anglecell";
       if(src){
-        cell.innerHTML="<img alt='"+esc(ANGLES[i].label)+"角度'/><div class='cap'>"+esc(ANGLES[i].label)+" <span data-a='view' style='text-decoration:underline'>放大</span></div>";
+        cell.innerHTML="<img alt='"+esc(ANGLES[i].label)+"角度' loading='lazy' decoding='async'/><div class='cap'>"+esc(ANGLES[i].label)+" <span data-a='view' style='text-decoration:underline'>放大</span></div>";
         cell.querySelector("img").src=src;
       }else{
         cell.innerHTML="<div class='anglemiss'>缺</div><div class='cap'>"+esc(ANGLES[i].label)+"</div>";
@@ -3880,7 +4010,7 @@ async function runAngles(onlyFails){
     hudSet(((done+0.1)/total)*100, done+"/"+total+" 張（正在生成 "+a.label+"）", ((done+0.9)/total)*100);
     try{
       var out=await generateWithActiveModel(refImages,prompt);
-      var finalUrl=out.indexOf("data:")===0?out:await imageUrlToDataUrl(out).catch(function(){return out;});
+      var finalUrl=out.indexOf("data:")===0?out:await imageUrlToDataUrl(out,1600).catch(function(){return out;});
       rec.images[job.angle]=finalUrl;
       await idbPut("angleGroups",rec);
     }catch(err){
@@ -3975,11 +4105,13 @@ function openViewer(src, name){
   viewerList=null; viewerIndex=-1;
   showViewerImage(src, name);
 }
-function openResultViewer(index){
-  var list=state.results;
-  if(!list || !list.length) return;
-  viewerList=list; viewerIndex=index;
-  var r=list[index];
+function openResultViewer(id){
+  /* 用「目前篩選後的清單」開圖，左右鍵才會照畫面上的順序翻 */
+  var list=resultsView(), i=list.findIndex(function(x){ return x.id===id; });
+  if(i<0){ list=state.results; i=list.findIndex(function(x){ return x.id===id; }); }
+  if(i<0 || !list.length) return;
+  viewerList=list; viewerIndex=i;
+  var r=list[i];
   showViewerImage(r.dataUrl, "tryon-"+r.id+".jpg", r);
 }
 function renderViewerInfo(r){
@@ -4783,7 +4915,7 @@ function renderTrash(){
   state.trash.forEach(function(entry){
     var kind=entry.kind, rec=entry.rec;
     var card=document.createElement("div"); card.className="card";
-    card.innerHTML="<div class='ph'><img alt='垃圾桶項目'/></div><div class='bd'>"+
+    card.innerHTML="<div class='ph'><img alt='垃圾桶項目' loading='lazy' decoding='async'/></div><div class='bd'>"+
       "<div class='nm'>"+esc(trashKindLabel(kind))+"："+esc(rec.name||rec.label||"（未命名）")+"</div>"+
       "<div class='meta'>刪除於 "+new Date(rec.deletedAt||Date.now()).toLocaleString("zh-TW")+"</div>"+
       "<div class='row'><button class='linklike' data-a='restore'>還原</button><button class='linklike' data-a='purge' style='color:var(--err)'>永久刪除</button></div></div>";
@@ -4906,7 +5038,7 @@ function renderRecent(){
     var on=!!state.selectedWardrobe[w.id];
     var b=document.createElement("button"); b.type="button";
     b.className="rchip"+(on?" on":"");
-    b.innerHTML="<img alt=''/><span>"+esc(w.name)+"</span>";
+    b.innerHTML="<img alt='' loading='lazy' decoding='async'/><span>"+esc(w.name)+"</span>";
     b.querySelector("img").src=w.dataUrl;
     b.addEventListener("click", function(){
       if(on){ delete state.selectedWardrobe[w.id]; }
@@ -4931,7 +5063,7 @@ function renderRecentBase(){
     var b=document.createElement("button"); b.type="button";
     b.className="rchip"+(on?" on":"");
     b.title=p.pose?"姿勢照":(p.multiView?"4 視角底圖":(p.label||"我的照片"));
-    b.innerHTML="<img alt=''/><span>"+(p.pose?"姿勢照":(p.multiView?"4 視角":"底圖"))+"</span>";
+    b.innerHTML="<img alt='' loading='lazy' decoding='async'/><span>"+(p.pose?"姿勢照":(p.multiView?"4 視角":"底圖"))+"</span>";
     b.querySelector("img").src=p.dataUrl;
     b.addEventListener("click", function(){
       state.selectedPhotoId=p.id; state.activeAngleGroupId=null;
@@ -5690,6 +5822,8 @@ $("exportBtn").addEventListener("click", function(){
   loadRefChoice();
   fillVendorSelect();
   fillCatSelect($("wCat"), "");
+  bindWardrobeSearch();
+  bindResultsSearch();
   refreshLock(); refreshPwSetup();
   /* 每次開啟都要登入：登入成功後才載入這個人的資料（startUserSession） */
   if($("authSyncBase")) $("authSyncBase").value=syncBase()||DEFAULT_SYNC_BASE;
